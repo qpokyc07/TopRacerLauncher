@@ -23,6 +23,9 @@ public sealed class SearchResultVm : INotifyPropertyChanged
 
     public ImageSearchItem? Item { get; init; }
 
+    /// <summary>Прямая ссылка на картинку из интернета (когда в Steam не нашли).</summary>
+    public string? WebUrl { get; init; }
+
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
@@ -75,10 +78,9 @@ public partial class CoverSearchWindow : Window
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(25));
 
+            // 1) Сначала Steam — там обложки нужного размера.
             var items = await ImageSearchService.SearchAsync(query, cts.Token);
 
-            // Превью грузим параллельно и асинхронно: раньше 12 картинок качались
-            // синхронно на UI-потоке и окно подвисало на несколько секунд.
             var tasks = items.Select(async it => new SearchResultVm
             {
                 Name = it.Name,
@@ -86,7 +88,24 @@ public partial class CoverSearchWindow : Window
                 Item = it,
             });
 
-            _results = (await Task.WhenAll(tasks)).ToList();
+            var steamResults = (await Task.WhenAll(tasks)).ToList();
+
+            // 2) Затем поиск картинок по адресу из настроек (Яндекс/Bing) —
+            // так находятся обложки игр, которых нет в Steam (Roblox, TLauncher, War Thunder).
+            StatusText.Text = "Ищу «" + query + "» в интернете…";
+
+            var webUrls = await ImageSearchService.SearchWebImagesAsync(query, cts.Token);
+
+            var webTasks = webUrls.Take(12).Select(async (url, index) => new SearchResultVm
+            {
+                Name = "Интернет " + (index + 1),
+                Thumb = await ImageSearchService.LoadThumbnailAsync(url, 200, cts.Token),
+                WebUrl = url,
+            });
+
+            var webResults = (await Task.WhenAll(webTasks)).Where(r => r.Thumb != null).ToList();
+
+            _results = steamResults.Concat(webResults).ToList();
 
             ResultsItems.ItemsSource = _results;
             ResultsScroll.Visibility = _results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -125,9 +144,8 @@ public partial class CoverSearchWindow : Window
 
     private async void Apply_Click(object sender, RoutedEventArgs e)
     {
-        if (_selected?.Item == null) return;
-
-        var item = _selected.Item;
+        if (_selected == null) return;
+        if (_selected.Item == null && string.IsNullOrWhiteSpace(_selected.WebUrl)) return;
         SetBusy(true);
         StatusText.Text = "Скачиваю картинку…";
 
@@ -136,7 +154,11 @@ public partial class CoverSearchWindow : Window
 
         try
         {
-            var path = await ImageSearchService.DownloadAsync(item, _kind, _downloadCts.Token);
+            var path = _selected.WebUrl is { } webUrl
+                ? await ImageSearchService.SaveImageAsync(webUrl, _downloadCts.Token) ?? ""
+                : await ImageSearchService.DownloadAsync(_selected.Item!, _kind, _downloadCts.Token);
+
+            if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("Картинка не скачалась.");
 
             if (!IsVisible)
             {

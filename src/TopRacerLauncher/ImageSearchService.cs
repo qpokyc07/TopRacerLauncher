@@ -230,6 +230,52 @@ public static class ImageSearchService
         return null;
     }
 
+    /// <summary>
+    /// Поиск картинок в интернете (Яндекс/Bing) по запросу — для обложек и фонов,
+    /// которых нет в Steam. Возвращает адреса картинок.
+    /// </summary>
+    public static async Task<List<string>> SearchWebImagesAsync(string query, CancellationToken ct)
+    {
+        var result = new List<string>();
+        if (string.IsNullOrWhiteSpace(query)) return result;
+
+        var baseUrl = (App.Settings.CoverSearchUrl ?? "").Trim();
+        if (baseUrl.Length == 0) return result;
+
+        try
+        {
+            var url = BuildSearchUrl(baseUrl, query);
+
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.TryAddWithoutValidation("User-Agent",
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36");
+
+            using var response = await Http.SendAsync(request, ct);
+            if (!response.IsSuccessStatusCode) return result;
+
+            var html = await response.Content.ReadAsStringAsync(ct);
+            return ExtractImageLinks(html);
+        }
+        catch { return result; }
+    }
+
+    /// <summary>Сохраняет картинку по прямой ссылке в папку медиа.</summary>
+    public static async Task<string?> SaveImageAsync(string url, CancellationToken ct)
+    {
+        try
+        {
+            var bytes = await Http.GetByteArrayAsync(url, ct);
+            if (bytes.Length <= 2000) return null;
+
+            var dir = MediaDirectory;
+            Directory.CreateDirectory(dir);
+
+            var path = Path.Combine(dir, Guid.NewGuid().ToString("N") + ExtensionFor(bytes));
+            await File.WriteAllBytesAsync(path, bytes, ct);
+            return path;
+        }
+        catch { return null; }
+    }
     /// <summary>Собирает адрес поиска: подставляет название игры в параметр text=.</summary>
     private static string BuildSearchUrl(string baseUrl, string title)
     {
