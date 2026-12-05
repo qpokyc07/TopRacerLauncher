@@ -507,7 +507,18 @@
                                      ToolTip="Ветка репозитория"/>
                         </Grid>
 
-                        <PasswordBox x:Name="AdTokenBox" Height="34" Margin="0,8,0,0" FontSize="12"
+                                                <CheckBox x:Name="AdYandexCheck" Content="Публиковать через Яндекс.Диск"
+                                  Margin="0,10,0,0" Checked="AdYandex_Changed" Unchecked="AdYandex_Changed"
+                                  ToolTip="Пост загружается на Диск, остальные клубы читают его по публичной ссылке"/>
+                        <PasswordBox x:Name="AdYandexTokenBox" Height="34" Margin="0,8,0,0" FontSize="12"
+                                     Padding="10,0" VerticalContentAlignment="Center"
+                                     Background="{DynamicResource BgCardBrush}"
+                                     Foreground="{StaticResource TextBrush}"
+                                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                     ToolTip="OAuth-токен Яндекс.Диска (нужен только для публикации)"/>
+                        <TextBox x:Name="AdYandexUrlBox" Style="{StaticResource BaseTextBox}" Height="34"
+                                 Margin="0,8,0,0" FontSize="11.5"
+                                 ToolTip="Публичная ссылка на пост — её читают остальные клубы"/><PasswordBox x:Name="AdTokenBox" Height="34" Margin="0,8,0,0" FontSize="12"
                                      Padding="10,0" VerticalContentAlignment="Center"
                                      Background="{DynamicResource BgCardBrush}"
                                      Foreground="{StaticResource TextBrush}"

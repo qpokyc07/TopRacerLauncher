@@ -210,6 +210,15 @@ public sealed class Settings
     /// <summary>Свой узор поверх фона: none, stripes, diag, dots, grid, rings. Пусто — из темы.</summary>
     public string BgPattern { get; set; } = "";
 
+    /// <summary>Публиковать посты через Яндекс.Диск (REST API).</summary>
+    public bool AdUseYandex { get; set; }
+
+    /// <summary>OAuth-токен Яндекс.Диска (нужен только для публикации).</summary>
+    public string AdYandexToken { get; set; } = "";
+
+    /// <summary>Публичная ссылка на папку/файл постов — по ней читают остальные клубы.</summary>
+    public string AdYandexPublicUrl { get; set; } = "";
+
     /// <summary>Публиковать посты через GitHub (репозиторий), а не через общую папку.</summary>
     public bool AdUseGitHub { get; set; }
 

@@ -105,6 +105,9 @@ public partial class AdminWindow : Window
         AdRepoBox.Text = s.AdGitHubRepo;
         AdBranchBox.Text = s.AdGitHubBranch;
         AdTokenBox.Password = s.AdGitHubToken;
+        AdYandexCheck.IsChecked = s.AdUseYandex;
+        AdYandexTokenBox.Password = s.AdYandexToken;
+        AdYandexUrlBox.Text = s.AdYandexPublicUrl;
         UpdateAdGitHubHint();
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
@@ -1190,12 +1193,27 @@ public partial class AdminWindow : Window
         App.SaveState();
     }
 
+    private void AdYandex_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        bool on = AdYandexCheck.IsChecked == true;
+        App.Settings.AdUseYandex = on;
+        if (on) App.Settings.AdUseGitHub = false;
+        App.SaveState();
+
+        if (on) AdGitHubCheck.IsChecked = false;
+    }
+
     private void AdGitHub_Changed(object sender, RoutedEventArgs e)
     {
         if (!_loaded) return;
 
-        App.Settings.AdUseGitHub = AdGitHubCheck.IsChecked == true;
+        bool on = AdGitHubCheck.IsChecked == true;
+        App.Settings.AdUseGitHub = on;
+        if (on) App.Settings.AdUseYandex = false;
         App.SaveState();
+        if (on) AdYandexCheck.IsChecked = false;
         UpdateAdGitHubHint();
     }
 
@@ -1227,10 +1245,32 @@ public partial class AdminWindow : Window
         App.Settings.AdSyncFolder = AdSyncFolderBox.Text.Trim();
         App.Settings.AdSyncEnabled = AdSyncEnabledCheck.IsChecked == true;
         App.Settings.AdUseGitHub = AdGitHubCheck.IsChecked == true;
+        App.Settings.AdUseYandex = AdYandexCheck.IsChecked == true;
+        App.Settings.AdYandexToken = AdYandexTokenBox.Password.Trim();
+        App.Settings.AdYandexPublicUrl = AdYandexUrlBox.Text.Trim();
         App.Settings.AdGitHubRepo = AdRepoBox.Text.Trim();
         App.Settings.AdGitHubBranch = AdBranchBox.Text.Trim();
         App.Settings.AdGitHubToken = AdTokenBox.Password.Trim();
         App.SaveState();
+
+        if (App.Settings.AdUseYandex)
+        {
+            SetAdPublishStatus("Публикую на Яндекс.Диск…", error: false);
+
+            var (yOk, yError, yUrl) = await AdSync.PublishToYandexAsync(title, text);
+
+            if (yOk)
+            {
+                AdYandexUrlBox.Text = yUrl;
+                if (Owner is MainWindow yMain) yMain.RefreshWelcomeAd();
+            }
+
+            SetAdPublishStatus(yOk
+                ? "Опубликовано на Яндекс.Диск — лаунчеры заберут пост в течение 5 минут."
+                : "Не удалось опубликовать: " + yError, error: !yOk);
+
+            return;
+        }
 
         if (App.Settings.AdUseGitHub)
         {

@@ -219,6 +219,122 @@ public static class AdSync
         }
         catch { return false; }
     }
+    // ---------- Яндекс.Диск: публикация и чтение постов ----------
+
+    private const string YandexApi = "https://cloud-api.yandex.net/v1/disk";
+    private const string YandexFolder = "disk:/TopRacerAds";
+    private const string YandexFilePath = "disk:/TopRacerAds/ads.json";
+
+    /// <summary>
+    /// Публикует пост на Яндекс.Диск: создаёт папку, загружает ads.json,
+    /// открывает публичный доступ и возвращает ссылку для остальных клубов.
+    /// </summary>
+    public static async Task<(bool Ok, string Error, string PublicUrl)> PublishToYandexAsync(string title, string text)
+    {
+        var token = (App.Settings.AdYandexToken ?? "").Trim();
+        if (token.Length == 0)
+            return (false, "Вставьте OAuth-токен Яндекс.Диска (он хранится только на этом ПК).", "");
+
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            client.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("OAuth", token);
+
+            // 1) Папка для постов.
+            using (var mkdir = new HttpRequestMessage(HttpMethod.Put,
+                       YandexApi + "/resources?path=" + Uri.EscapeDataString(YandexFolder)))
+                await client.SendAsync(mkdir);   // 409 «уже есть» — нормально
+
+            // 2) Куда заливать файл.
+            var metaJson = await client.GetStringAsync(
+                YandexApi + "/resources/upload?overwrite=true&path=" + Uri.EscapeDataString(YandexFilePath));
+
+            string? href;
+            using (var meta = JsonDocument.Parse(metaJson))
+                href = meta.RootElement.TryGetProperty("href", out var h) ? h.GetString() : null;
+
+            if (string.IsNullOrWhiteSpace(href))
+                return (false, "Яндекс не выдал ссылку для загрузки.", "");
+
+            // 3) Сам пост.
+            var post = new AdPost { Title = title.Trim(), Text = text.Trim() };
+            var payload = JsonSerializer.Serialize(post, Json);
+
+            using (var upload = new HttpRequestMessage(HttpMethod.Put, href)
+                   {
+                       Content = new StringContent(payload, Encoding.UTF8, "application/json"),
+                   })
+            {
+                var uploadResponse = await client.SendAsync(upload);
+                if (!uploadResponse.IsSuccessStatusCode)
+                    return (false, "Не удалось загрузить файл на Диск: " + (int)uploadResponse.StatusCode, "");
+            }
+
+            // 4) Публичный доступ и ссылка.
+            using (var publish = new HttpRequestMessage(HttpMethod.Put,
+                       YandexApi + "/resources/publish?path=" + Uri.EscapeDataString(YandexFilePath)))
+                await client.SendAsync(publish);
+
+            var linkJson = await client.GetStringAsync(
+                YandexApi + "/resources?fields=public_url&path=" + Uri.EscapeDataString(YandexFilePath));
+
+            string? publicUrl;
+            using (var link = JsonDocument.Parse(linkJson))
+                publicUrl = link.RootElement.TryGetProperty("public_url", out var u) ? u.GetString() : null;
+
+            if (string.IsNullOrWhiteSpace(publicUrl))
+                return (false, "Файл загружен, но публичная ссылка не получена.", "");
+
+            App.Settings.AdYandexPublicUrl = publicUrl;
+            App.Settings.LastAdId = post.Id;
+            App.SaveState();
+
+            return (true, "", publicUrl);
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message, "");
+        }
+    }
+
+    /// <summary>Забирает пост по публичной ссылке Яндекс.Диска.</summary>
+    public static async Task<bool> TryPullFromYandexAsync()
+    {
+        if (!App.Settings.AdSyncEnabled) return false;
+
+        var publicUrl = (App.Settings.AdYandexPublicUrl ?? "").Trim();
+        if (publicUrl.Length == 0) return false;
+
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TR-Launcher");
+
+            // Публичная ссылка отдаёт метаданные со ссылкой на скачивание.
+            var metaJson = await client.GetStringAsync(
+                YandexApi + "/public/resources/download?public_key=" + Uri.EscapeDataString(publicUrl));
+
+            string? href;
+            using (var meta = JsonDocument.Parse(metaJson))
+                href = meta.RootElement.TryGetProperty("href", out var h) ? h.GetString() : null;
+
+            if (string.IsNullOrWhiteSpace(href)) return false;
+
+            var json = await client.GetStringAsync(href + "&t=" + DateTime.UtcNow.Ticks);
+            var post = JsonSerializer.Deserialize<AdPost>(json, Json);
+            if (post == null) return false;
+            if (string.Equals(post.Id, App.Settings.LastAdId, StringComparison.Ordinal)) return false;
+
+            App.Settings.WelcomeAdTitle = post.Title;
+            App.Settings.WelcomeAdText = post.Text;
+            App.Settings.WelcomeAdEnabled = true;
+            App.Settings.LastAdId = post.Id;
+            App.SaveState();
+            return true;
+        }
+        catch { return false; }
+    }
     /// <summary>Фоновое обновление: проверяем общую папку раз в 30 секунд.</summary>
     public static void Start()
     {
@@ -239,7 +355,9 @@ public static class AdSync
 
             _ = Task.Run(async () =>
             {
-                if (!await TryPullFromGitHubAsync()) return;
+                bool changedNow = await TryPullFromGitHubAsync();
+                if (!changedNow) changedNow = await TryPullFromYandexAsync();
+                if (!changedNow) return;
 
                 try { App.Current?.Dispatcher.Invoke(() => Updated?.Invoke()); } catch { }
             });
@@ -254,7 +372,9 @@ public static class AdSync
 
         _ = Task.Run(async () =>
         {
-            if (!await TryPullFromGitHubAsync()) return;
+            bool changedNow = await TryPullFromGitHubAsync();
+            if (!changedNow) changedNow = await TryPullFromYandexAsync();
+            if (!changedNow) return;
 
             try { App.Current?.Dispatcher.Invoke(() => Updated?.Invoke()); } catch { }
         });

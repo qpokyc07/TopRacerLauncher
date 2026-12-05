@@ -1,5 +1,5 @@
 ﻿#define MyAppName "TR Launcher"
-#define MyAppVersion "1.9.58"
+#define MyAppVersion "1.9.59"
 #define MyAppPublisher "Top Racer Club"
 #define MyAppExeName "TopRacerLauncher.exe"
 
