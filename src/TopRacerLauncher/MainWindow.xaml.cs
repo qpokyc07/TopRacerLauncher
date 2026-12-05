@@ -117,6 +117,8 @@ public partial class MainWindow : Window
 
             ShowWelcome();
 
+            try { BuildSnow(); } catch { }
+
             // Первый запуск: короткий мастер настройки клуба.
             if (!App.Settings.SetupDone && !App.SmokeMode)
             {
@@ -183,6 +185,113 @@ public partial class MainWindow : Window
         var version = typeof(MainWindow).Assembly.GetName().Version;
         VersionText.Text = version == null ? "" : "v" + version.Major + "." + version.Minor + "." + version.Build;
     }
+
+    // ---------- Снег на фоне ----------
+
+    private readonly List<(System.Windows.Shapes.Ellipse Flake, double Speed, double Phase, double Amplitude, double BaseX)> _flakes = new();
+    private DispatcherTimer? _snowTimer;
+    private double _snowTime;
+
+    /// <summary>Создаёт снежинки по настройкам плотности.</summary>
+    private void BuildSnow()
+    {
+        if (SnowCanvas == null) return;
+
+        _snowTimer?.Stop();
+        _flakes.Clear();
+        SnowCanvas.Children.Clear();
+
+        if (!App.Settings.SnowEnabled) return;
+
+        int count = App.Settings.SnowDensity switch
+        {
+            1 => 28,
+            3 => 90,
+            _ => 55,
+        };
+
+        double width = Math.Max(400, ActualWidth);
+        double height = Math.Max(300, ActualHeight);
+
+        var random = new Random();
+
+        for (int i = 0; i < count; i++)
+        {
+            double size = 1.6 + random.NextDouble() * 3.2;
+
+            var flake = new System.Windows.Shapes.Ellipse
+            {
+                Width = size,
+                Height = size,
+                Fill = new SolidColorBrush(Color.FromArgb(
+                    (byte)(90 + random.Next(120)), 255, 255, 255)),
+                RenderTransform = new TranslateTransform(),
+            };
+
+            double baseX = random.NextDouble() * width;
+            double y = random.NextDouble() * height;
+
+            Canvas.SetLeft(flake, 0);
+            Canvas.SetTop(flake, 0);
+
+            ((TranslateTransform)flake.RenderTransform).X = baseX;
+            ((TranslateTransform)flake.RenderTransform).Y = y;
+
+            _flakes.Add((flake,
+                18 + random.NextDouble() * 34,          // скорость падения, px/с
+                random.NextDouble() * Math.PI * 2,      // фаза качания
+                6 + random.NextDouble() * 16,           // амплитуда качания
+                baseX));
+
+            SnowCanvas.Children.Add(flake);
+        }
+
+        _snowTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+        _snowTimer.Tick += (_, _) => UpdateSnow();
+        _snowTimer.Start();
+
+        SizeChanged -= OnSnowResize;
+        SizeChanged += OnSnowResize;
+    }
+
+    private void OnSnowResize(object sender, SizeChangedEventArgs e)
+    {
+        // Плотность подстраиваем только при заметном изменении размера.
+        if (e.NewSize.Width <= 0 || e.NewSize.Height <= 0) return;
+        if (Math.Abs(e.NewSize.Width - _snowWidth) < 60) return;
+
+        _snowWidth = e.NewSize.Width;
+        BuildSnow();
+    }
+
+    private double _snowWidth;
+
+    private void UpdateSnow()
+    {
+        if (SnowCanvas == null) return;
+
+        double height = SnowCanvas.ActualHeight;
+        if (height <= 0) return;
+
+        _snowTime += 0.04;
+
+        foreach (var (flake, speed, phase, amplitude, baseX) in _flakes)
+        {
+            if (flake.RenderTransform is not TranslateTransform transform) continue;
+
+            double y = transform.Y + speed * 0.04;
+
+            if (y > height + 6)
+            {
+                y = -6;
+            }
+
+            transform.Y = y;
+            transform.X = baseX + Math.Sin(_snowTime + phase) * amplitude;
+        }
+    }
+    /// <summary>Перестраивает снег после изменения настроек.</summary>
+    public void RebuildSnow() => BuildSnow();
 
     /// <summary>Текущее время в шапке.</summary>
     private void UpdateClock()
@@ -469,6 +578,8 @@ public partial class MainWindow : Window
             catch { }
 
             ShowWelcome();
+
+            try { BuildSnow(); } catch { }
         }
         else
         {
@@ -852,6 +963,34 @@ public partial class MainWindow : Window
         WelcomeAdTextText.Visibility = WelcomeAdTextText.Text.Length == 0
             ? Visibility.Collapsed
             : Visibility.Visible;
+
+        // Картинка к посту (если задана и существует).
+        try
+        {
+            var imagePath = s.WelcomeAdImagePath;
+
+            if (!string.IsNullOrWhiteSpace(imagePath) && File.Exists(imagePath))
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(imagePath);
+                bmp.EndInit();
+                bmp.Freeze();
+
+                WelcomeAdImage.Source = bmp;
+                WelcomeAdImage.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                WelcomeAdImage.Source = null;
+                WelcomeAdImage.Visibility = Visibility.Collapsed;
+            }
+        }
+        catch
+        {
+            WelcomeAdImage.Visibility = Visibility.Collapsed;
+        }
 
         WelcomeAdCard.Visibility = s.WelcomeAdEnabled ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -1260,6 +1399,8 @@ public partial class MainWindow : Window
             catch { }
 
             ShowWelcome();
+
+            try { BuildSnow(); } catch { }
             return true;
         }
 

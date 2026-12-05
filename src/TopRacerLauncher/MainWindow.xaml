@@ -175,6 +175,10 @@
                 </Border.Triggers>
             </Border>
         </Grid>
+        <!-- Снег на фоне -->
+        <Canvas x:Name="SnowCanvas" Grid.RowSpan="3" Panel.ZIndex="-1" IsHitTestVisible="False"
+                ClipToBounds="True"/>
+
         <!-- Узор фона (полосы/точки/сетка) — только у тем с двумя цветами -->
         <Border x:Name="PatternLayer" Grid.RowSpan="3" Panel.ZIndex="-1" IsHitTestVisible="False"
                 Background="{DynamicResource PatternBrush}"/>
@@ -1007,20 +1011,20 @@
                 <!-- Быстрые ссылки слева -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                             HorizontalAlignment="Left">
-                    <Button Content="Браузер" Height="36" Padding="18,0" FontSize="13" FontWeight="SemiBold"
+                    <Button Content="Браузер" Height="32" Padding="16,0" FontSize="12.5" FontWeight="SemiBold"
                             Style="{StaticResource PrimaryButton}" Click="OpenBrowser_Click" Margin="0,0,8,0"
                             ToolTip="Открыть браузер (в закрытом режиме — по паролю)"/>
-                    <Button Content="Steam" Height="36" Padding="18,0" FontSize="13" FontWeight="SemiBold"
-                            Style="{StaticResource PrimaryButton}" Click="OpenSteam_Click"
+                    <Button Content="Steam" Height="32" Padding="16,0" FontSize="12.5" FontWeight="SemiBold"
+                            Style="{StaticResource BaseButton}" Click="OpenSteam_Click"
                             ToolTip="Открыть Steam (в закрытом режиме — по паролю)"/>
-                    <Button Height="36" Padding="14,0" Margin="8,0,0,0"
-                            Style="{StaticResource BaseButton}" Click="SteamFriends_Click"
+                    <Button Height="32" Padding="12,0" Margin="8,0,0,0"
+                            Style="{StaticResource PrimaryButton}" Click="SteamFriends_Click"
                             ToolTip="Список друзей Steam">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
                                   Fill="White" Width="16" Height="16" Stretch="Uniform"
                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock Text="Друзья Steam" FontSize="13" FontWeight="SemiBold"
+                            <TextBlock Text="Друзья Steam" FontSize="12.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -1097,6 +1101,10 @@
                 <Border x:Name="WelcomeAdCard" MaxWidth="680" Margin="0,18,0,0" Padding="22,14"
                         CornerRadius="16" Background="#1FFFFFFF" BorderBrush="#3DFFFFFF" BorderThickness="1">
                     <StackPanel>
+                        <Image x:Name="WelcomeAdImage" MaxHeight="150" Stretch="Uniform"
+                               HorizontalAlignment="Center" Margin="0,0,0,12" ClipToBounds="True"
+                               Visibility="Collapsed"/>
+
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}"
                                      VerticalAlignment="Center" Margin="0,0,10,0"/>

@@ -481,7 +481,16 @@
 
                         <Border Height="1" Background="{StaticResource BorderBrush}" Margin="0,16,0,14"/>
 
-                        <TextBlock Text="Публикация на все клубы" FontSize="12.5" FontWeight="SemiBold"/>
+                                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="Картинка к посту…" Height="32" Padding="12,0" FontSize="12"
+                                    Style="{StaticResource BaseButton}" Click="PickAdImage_Click"/>
+                            <Button Content="Убрать картинку" Height="32" Padding="12,0" FontSize="12"
+                                    Margin="8,0,0,0" Style="{StaticResource BaseButton}" Click="ClearAdImage_Click"/>
+                            <TextBlock x:Name="AdImageStatus" Text="" FontSize="11.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+<TextBlock Text="Публикация на все клубы" FontSize="12.5" FontWeight="SemiBold"/>
                         <TextBlock Text="Укажите общую папку (сетевая папка или Яндекс.Диск/OneDrive). Пост сохранится в неё, а остальные лаунчеры заберут его сами в течение 30 секунд."
                                    Style="{StaticResource SecondaryText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                         <TextBox x:Name="AdSyncFolderBox" Style="{StaticResource BaseTextBox}" Height="36"
@@ -748,7 +757,24 @@
                         <TextBlock Text="Оформление" Style="{StaticResource H1Text}"/>
                         <TextBlock Text="Цвета акцентов и фонов лаунчера применяются сразу."
                                    Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                        <WrapPanel x:Name="ThemeButtonsPanel" Margin="0,14,0,0"/>
+                                                <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Content="&#x2039;" Width="30" Height="38" Padding="0" FontSize="16"
+                                    VerticalAlignment="Center" Style="{StaticResource BaseButton}"
+                                    Click="ThemesLeft_Click" ToolTip="Предыдущие темы"/>
+                            <ScrollViewer x:Name="ThemeScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled" Margin="8,0">
+                                <StackPanel x:Name="ThemeButtonsPanel" Orientation="Horizontal"/>
+                            </ScrollViewer>
+                            <Button Grid.Column="2" Content="&#x203A;" Width="30" Height="38" Padding="0" FontSize="16"
+                                    VerticalAlignment="Center" Style="{StaticResource BaseButton}"
+                                    Click="ThemesRight_Click" ToolTip="Следующие темы"/>
+                        </Grid>
                         <TextBlock Text="Свой фон" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,0"/>
                         <TextBlock Text="Верх и низ окна можно покрасить по-своему — между ними будет плавный переход."
                                    Style="{StaticResource SecondaryText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
@@ -778,22 +804,7 @@
                                     Margin="0,0,0,8" Style="{StaticResource DangerButton}" Click="BgReset_Click"/>
                         </WrapPanel>
 
-                        <WrapPanel Margin="0,2,0,0">
-                            <TextBlock Text="Узор" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
-                                       VerticalAlignment="Center" Margin="0,0,8,8"/>
-                            <Button Content="Нет" Tag="none" Height="30" Padding="12,0" FontSize="11.5" Margin="0,0,6,8"
-                                    Style="{StaticResource BaseButton}" Click="BgPattern_Click"/>
-                            <Button Content="Полосы" Tag="stripes" Height="30" Padding="12,0" FontSize="11.5" Margin="0,0,6,8"
-                                    Style="{StaticResource BaseButton}" Click="BgPattern_Click"/>
-                            <Button Content="Диагональ" Tag="diag" Height="30" Padding="12,0" FontSize="11.5" Margin="0,0,6,8"
-                                    Style="{StaticResource BaseButton}" Click="BgPattern_Click"/>
-                            <Button Content="Точки" Tag="dots" Height="30" Padding="12,0" FontSize="11.5" Margin="0,0,6,8"
-                                    Style="{StaticResource BaseButton}" Click="BgPattern_Click"/>
-                            <Button Content="Сетка" Tag="grid" Height="30" Padding="12,0" FontSize="11.5" Margin="0,0,6,8"
-                                    Style="{StaticResource BaseButton}" Click="BgPattern_Click"/>
-                            <Button Content="Кольца" Tag="rings" Height="30" Padding="12,0" FontSize="11.5" Margin="0,0,6,8"
-                                    Style="{StaticResource BaseButton}" Click="BgPattern_Click"/>
-                        </WrapPanel>
+                        
                         <TextBlock x:Name="ThemeNameText" Text="" FontSize="12.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
 
@@ -806,6 +817,15 @@
                                       Foreground="{StaticResource TextBrush}"
                                       BorderBrush="{StaticResource BorderBrush}"
                                       SelectionChanged="Font_Changed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="SnowCheck" Content="Снег на фоне (падающие снежинки)"
+                                  Margin="0,16,0,0" Checked="Snow_Changed" Unchecked="Snow_Changed"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Плотность" FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="SnowDensityBox" Width="160" Style="{StaticResource DarkComboBox}"
+                                      SelectionChanged="SnowDensity_Changed"/>
                         </StackPanel>
 <CheckBox x:Name="TransparentPanelsCheck" Content="Полупрозрачные панели «Друзья» и «Описание»"
                                   Margin="0,12,0,0" Checked="Panels_Changed" Unchecked="Panels_Changed"/>

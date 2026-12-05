@@ -412,11 +412,8 @@ public static class Themes
         var settings = App.Settings;
         var customPattern = settings.BgPattern;
 
-        var pattern = !string.IsNullOrWhiteSpace(customPattern)
-            ? CreatePatternByName(customPattern, t.Accent)
-            : CreatePattern(t);
-
-        app.Resources["PatternBrush"] = pattern ?? new SolidColorBrush(Colors.Transparent);
+        // Узоры отключены: фон остаётся градиентом темы или своим градиентом.
+        app.Resources["PatternBrush"] = new SolidColorBrush(Colors.Transparent);
 
         // Свой фон: верх и низ разными цветами, между ними — плавный градиент.
         ApplyCustomBackground(app, settings.BgTopColor, settings.BgBottomColor);

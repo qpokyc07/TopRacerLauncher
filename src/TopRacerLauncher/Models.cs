@@ -210,6 +210,15 @@ public sealed class Settings
     /// <summary>Свой узор поверх фона: none, stripes, diag, dots, grid, rings. Пусто — из темы.</summary>
     public string BgPattern { get; set; } = "";
 
+    /// <summary>Картинка к рекламному посту (необязательно).</summary>
+    public string WelcomeAdImagePath { get; set; } = "";
+
+    /// <summary>Падающий снег на фоне главного экрана.</summary>
+    public bool SnowEnabled { get; set; }
+
+    /// <summary>Плотность снега: 1 — мало, 2 — средне, 3 — много.</summary>
+    public int SnowDensity { get; set; } = 2;
+
     /// <summary>Публиковать посты через Яндекс.Диск (REST API).</summary>
     public bool AdUseYandex { get; set; }
 

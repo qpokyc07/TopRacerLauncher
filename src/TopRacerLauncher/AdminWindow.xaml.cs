@@ -111,6 +111,10 @@ public partial class AdminWindow : Window
         UpdateAdGitHubHint();
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
+        SnowCheck.IsChecked = s.SnowEnabled;
+        SnowDensityBox.ItemsSource = new[] { "Мало", "Средне", "Много" };
+        SnowDensityBox.SelectedIndex = Math.Clamp(s.SnowDensity - 1, 0, 2);
+
         FontBox.ItemsSource = AppFonts.All;
         FontBox.SelectedItem = AppFonts.All.Contains(s.AppFont) ? s.AppFont : AppFonts.All[0];
         AchievementsCheck.IsChecked = s.AchievementsEnabled;
@@ -1193,6 +1197,39 @@ public partial class AdminWindow : Window
         App.SaveState();
     }
 
+    private void PickAdImage_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Картинка к рекламному посту",
+            Filter = "Изображения (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Все файлы (*.*)|*.*",
+        };
+
+        if (dlg.ShowDialog(this) != true) return;
+
+        var info = new FileInfo(dlg.FileName);
+        if (info.Length > 400 * 1024)
+        {
+            SetAdPublishStatus("Картинка слишком большая: до 400 КБ.", error: true);
+            return;
+        }
+
+        App.Settings.WelcomeAdImagePath = dlg.FileName;
+        App.SaveState();
+
+        AdImageStatus.Text = "Картинка: " + info.Name;
+        if (Owner is MainWindow main) main.RefreshWelcomeAd();
+    }
+
+    private void ClearAdImage_Click(object sender, RoutedEventArgs e)
+    {
+        App.Settings.WelcomeAdImagePath = "";
+        App.SaveState();
+
+        AdImageStatus.Text = "Без картинки";
+        if (Owner is MainWindow main) main.RefreshWelcomeAd();
+    }
+
     private void AdYandex_Changed(object sender, RoutedEventArgs e)
     {
         if (!_loaded) return;
@@ -1677,6 +1714,32 @@ public partial class AdminWindow : Window
         VoiceEngine.LeaveCall();
         VoiceEngine.StartCall(room);
     }
+
+    private void Snow_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.SnowEnabled = SnowCheck.IsChecked == true;
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.RebuildSnow();
+    }
+
+    private void SnowDensity_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded || SnowDensityBox.SelectedIndex < 0) return;
+
+        App.Settings.SnowDensity = SnowDensityBox.SelectedIndex + 1;
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.RebuildSnow();
+    }
+
+    private void ThemesLeft_Click(object sender, RoutedEventArgs e)
+        => ThemeScroll?.ScrollToHorizontalOffset(Math.Max(0, ThemeScroll.HorizontalOffset - 320));
+
+    private void ThemesRight_Click(object sender, RoutedEventArgs e)
+        => ThemeScroll?.ScrollToHorizontalOffset(ThemeScroll.HorizontalOffset + 320);
 
     private void Font_Changed(object sender, SelectionChangedEventArgs e)
     {
