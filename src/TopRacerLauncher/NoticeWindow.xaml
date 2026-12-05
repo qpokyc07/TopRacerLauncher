@@ -1,11 +1,11 @@
 <Window x:Class="TopRacerLauncher.NoticeWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TopRacerLauncher"
+        Title="TR Launcher"
         SizeToContent="WidthAndHeight" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False" ShowActivated="False"
         Topmost="True" WindowStartupLocation="Manual"
-        FontFamily="Segoe UI" Cursor="Hand">
+         Cursor="Hand">
     <Border Width="330" CornerRadius="12" Background="#F21A1014"
             BorderBrush="#66FF4D6D" BorderThickness="1" Padding="14,12">
         <Border.Effect>

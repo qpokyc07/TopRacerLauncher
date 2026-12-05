@@ -1,12 +1,12 @@
 <Window x:Class="TopRacerLauncher.VoiceOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TopRacerLauncher — звонок"
+        Title="TR Launcher — звонок"
         SizeToContent="Height" Width="196"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         ResizeMode="NoResize" WindowStartupLocation="Manual"
-        FontFamily="Segoe UI" IsHitTestVisible="False">
+         IsHitTestVisible="False">
     <Border CornerRadius="12" Background="#A60A0B11" BorderBrush="#24FFFFFF" BorderThickness="1"
             Padding="8,7,8,7">
         <Border.Effect>

@@ -3,16 +3,16 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <Version>1.9.54</Version>
-    <AssemblyVersion>1.9.54.0</AssemblyVersion>
-    <FileVersion>1.9.54.0</FileVersion>
+    <Version>1.9.55</Version>
+    <AssemblyVersion>1.9.55.0</AssemblyVersion>
+    <FileVersion>1.9.55.0</FileVersion>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>TopRacerLauncher</AssemblyName>
     <RootNamespace>TopRacerLauncher</RootNamespace>
-    <AssemblyTitle>TopRacerLauncher</AssemblyTitle>
-    <Product>TopRacerLauncher</Product>
+    <AssemblyTitle>TR Launcher</AssemblyTitle>
+    <Product>TR Launcher</Product>
     <Company>TopRacer</Company>
     <Description>Игровой лаунчер с закрытой системой и таймером</Description>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>

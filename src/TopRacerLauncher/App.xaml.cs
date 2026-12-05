@@ -149,6 +149,7 @@ public partial class App : Application
         }
 
         Themes.Apply(Settings.AccentTheme);
+        AppFonts.Apply(Settings.AppFont);
 
         // Фоновое автодополнение библиотеки из Steam (новые appmanifest).
         if (!smoke && !demoMode)

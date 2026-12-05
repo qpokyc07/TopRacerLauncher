@@ -1345,7 +1345,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        TimerChip.Visibility = Visibility.Visible;
+        TimerChip.Visibility = Visibility.Collapsed;   // таймер убран с экрана, остаётся в настройках
 
         int total = Math.Max(1, s.SessionMinutes * 60);
 
@@ -1485,7 +1485,7 @@ public partial class MainWindow : Window
 
         App.Settings.ControlsOverlay = true;
         App.SaveState();
-        UpdateControlsOverlayButton();
+
         ShowVersion();
 
         if (AchievementsButton != null)
@@ -1509,7 +1509,7 @@ public partial class MainWindow : Window
     {
         App.Settings.ControlsOverlay = !App.Settings.ControlsOverlay;
         App.SaveState();
-        UpdateControlsOverlayButton();
+
         ShowVersion();
 
         if (AchievementsButton != null)
@@ -1525,17 +1525,6 @@ public partial class MainWindow : Window
 
         var running = App.Runner.CurrentTitle;
         if (!string.IsNullOrWhiteSpace(running)) ControlsOverlayWindow.Show(running!);
-    }
-
-    private void UpdateControlsOverlayButton()
-    {
-        bool on = App.Settings.ControlsOverlay;
-
-        ControlsOverlayButton.Content = on ? "Управление: вкл" : "Управление: выкл";
-        ControlsOverlayButton.ToolTip = on
-            ? "Клавиатура с нужными клавишами показывается поверх игры — нажмите, чтобы выключить"
-            : "Показывать клавиатуру с нужными клавишами поверх игры";
-        ControlsOverlayButton.Opacity = on ? 1.0 : 0.65;
     }
 
     /// <summary>Кольцо таймера: дуга от 12 часов по часовой стрелке.</summary>
@@ -1994,7 +1983,7 @@ public partial class MainWindow : Window
         };
         menu.Items.Add(play);
 
-        var overlayItem = new MenuItem { Header = "Оверлей: клавиши…" };
+        var overlayItem = new MenuItem { Header = "Клавиши для памятки…" };
         overlayItem.Click += (_, _) =>
         {
             var dialog = new ControlsSetupWindow(vm.Item) { Owner = this };

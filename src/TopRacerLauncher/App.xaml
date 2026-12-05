@@ -6,6 +6,11 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Theme.xaml"/>
             </ResourceDictionary.MergedDictionaries>
-        </ResourceDictionary>
+            <FontFamily x:Key="AppFont">Segoe UI</FontFamily>
+
+    <Style TargetType="{x:Type Window}">
+        <Setter Property="FontFamily" Value="{DynamicResource AppFont}"/>
+    </Style>
+</ResourceDictionary>
     </Application.Resources>
 </Application>

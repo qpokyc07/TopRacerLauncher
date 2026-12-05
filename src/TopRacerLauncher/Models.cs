@@ -210,6 +210,15 @@ public sealed class Settings
     /// <summary>Свой узор поверх фона: none, stripes, diag, dots, grid, rings. Пусто — из темы.</summary>
     public string BgPattern { get; set; } = "";
 
+    /// <summary>Звук входящего звонка.</summary>
+    public bool RingtoneEnabled { get; set; } = true;
+
+    /// <summary>Всплывающие уведомления о новых сообщениях в чате.</summary>
+    public bool ChatNotifications { get; set; } = true;
+
+    /// <summary>Шрифт интерфейса (поддерживает кириллицу).</summary>
+    public string AppFont { get; set; } = "Segoe UI";
+
     /// <summary>Подпись критичных полей — защита от ручной правки конфига.</summary>
     public string ProtectionStamp { get; set; } = "";
 

@@ -25,7 +25,8 @@ public partial class IncomingCallWindow : Window
 
         Loaded += (_, _) =>
         {
-            try { SoundAlert.Warn(); } catch { /* звук не критичен */ }
+            if (App.Settings.RingtoneEnabled)
+                try { Ringtone.Play(); } catch { /* звук не критичен */ }
             _ring.Start();
             _timeout.Start();
             AcceptButton.Focus();
@@ -33,13 +34,15 @@ public partial class IncomingCallWindow : Window
 
         _ring.Tick += (_, _) =>
         {
-            try { SoundAlert.Warn(); } catch { /* звук не критичен */ }
+            if (App.Settings.RingtoneEnabled)
+                try { Ringtone.Play(); } catch { }
         };
 
         _timeout.Tick += (_, _) => Decline();
 
         Closed += (_, _) =>
         {
+            try { Ringtone.Stop(); } catch { }
             _ring.Stop();
             _timeout.Stop();
         };

@@ -1,5 +1,5 @@
-﻿#define MyAppName "TopRacer Launcher"
-#define MyAppVersion "1.9.36"
+﻿#define MyAppName "TR Launcher"
+#define MyAppVersion "1.9.55"
 #define MyAppPublisher "Top Racer Club"
 #define MyAppExeName "TopRacerLauncher.exe"
 
@@ -12,10 +12,10 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\TopRacerLauncher
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
-PrivilegesRequired=admin
-PrivilegesRequiredOverridesAllowed=dialog
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=commandline dialog
 OutputDir=dist
-OutputBaseFilename=TopRacerLauncherSetup-{#MyAppVersion}
+OutputBaseFilename=TR-Launcher-Setup-{#MyAppVersion}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

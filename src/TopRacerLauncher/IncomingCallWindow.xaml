@@ -6,7 +6,7 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False" Topmost="True"
-        FontFamily="Segoe UI">
+        >
     <Border CornerRadius="18" Background="#F20B0D12" Padding="22,18"
             BorderBrush="#40FFFFFF" BorderThickness="1">
         <Border.Effect>

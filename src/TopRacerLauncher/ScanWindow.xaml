@@ -2,13 +2,13 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:TopRacerLauncher"
-        Title="TopRacerLauncher — Поиск игр"
+        Title="TR Launcher — Поиск игр"
         Width="760" Height="640"
         MinWidth="600" MinHeight="460"
         WindowStyle="None" ResizeMode="CanResize"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource BgWindowBrush}"
-        FontFamily="Segoe UI">
+        >
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="52" ResizeBorderThickness="6"
                       GlassFrameThickness="0" CornerRadius="0"

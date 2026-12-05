@@ -89,13 +89,19 @@ public partial class AdminWindow : Window
         MicGainSlider.Value = Math.Clamp(s.VoiceInputGain, 0, 200);
         OpenMicCheck.IsChecked = s.VoiceMode == "open";
         VoiceOverlayCheck.IsChecked = s.VoiceOverlay;
-        ControlsOverlayCheck.IsChecked = s.ControlsOverlay;
+
         BgTopBox.Text = s.BgTopColor;
         BgBottomBox.Text = s.BgBottomColor;
         UpdateBgSwatches();
         AutoAddSteamCheck.IsChecked = s.AutoAddSteamGames;
         AutoScanCheck.IsChecked = s.AutoScanGames;
         CoverSourceBox.Text = s.CoverSearchUrl;
+
+        RingtoneCheck.IsChecked = s.RingtoneEnabled;
+        ChatNotifyCheck.IsChecked = s.ChatNotifications;
+
+        FontBox.ItemsSource = AppFonts.All;
+        FontBox.SelectedItem = AppFonts.All.Contains(s.AppFont) ? s.AppFont : AppFonts.All[0];
         AchievementsCheck.IsChecked = s.AchievementsEnabled;
         RefreshMicLabels();
         MakeSectionsCollapsible();
@@ -1212,14 +1218,17 @@ public partial class AdminWindow : Window
                 FontSize = 10,
                 Margin = new Thickness(0, 1, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Left,
+                TextWrapping = TextWrapping.Wrap,
             });
 
             var button = new Button
             {
                 Content = content,
                 Tag = key,
-                Padding = new Thickness(14, 6, 14, 7),
-                Margin = new Thickness(0, 0, 8, 0),
+                Padding = new Thickness(14, 9, 12, 9),
+                Margin = new Thickness(0, 0, 0, 6),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
                 Style = FindResource("BaseButton") as Style,
                 Cursor = System.Windows.Input.Cursors.Hand,
             };
@@ -1535,6 +1544,16 @@ public partial class AdminWindow : Window
         VoiceEngine.StartCall(room);
     }
 
+    private void Font_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded) return;
+        if (FontBox.SelectedItem is not string font) return;
+
+        App.Settings.AppFont = font;
+        App.SaveState();
+        AppFonts.Apply(font);
+    }
+
     private void CoverSource_Changed(object sender, TextChangedEventArgs e)
     {
         if (!_loaded) return;
@@ -1553,6 +1572,20 @@ public partial class AdminWindow : Window
         App.Settings.CoverSearchUrl = defaults.CoverSearchUrl;
         App.SaveState();
         SetArtStatus("Источник обложек сброшен на Яндекс.Картинки", autoHide: true);
+    }
+
+    private void Ringtone_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+        App.Settings.RingtoneEnabled = RingtoneCheck.IsChecked == true;
+        App.SaveState();
+    }
+
+    private void ChatNotify_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+        App.Settings.ChatNotifications = ChatNotifyCheck.IsChecked == true;
+        App.SaveState();
     }
 
     private void Achievements_Changed(object sender, RoutedEventArgs e)
@@ -1668,7 +1701,7 @@ public partial class AdminWindow : Window
         AutoAddSteamCheck.IsChecked = s.AutoAddSteamGames;
         AutoScanCheck.IsChecked = s.AutoScanGames;
         AchievementsCheck.IsChecked = s.AchievementsEnabled;
-        ControlsOverlayCheck.IsChecked = s.ControlsOverlay;
+
         SetArtStatus("Настройки из мастера применены", autoHide: true);
     }
 

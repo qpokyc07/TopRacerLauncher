@@ -13,7 +13,6 @@ public partial class SetupWizardWindow : Window
 
         var s = App.Settings;
         KioskCheck.IsChecked = s.KioskMode;
-        OverlayCheck.IsChecked = s.ControlsOverlay;
         AchievementsCheck.IsChecked = s.AchievementsEnabled;
         AutoAddCheck.IsChecked = s.AutoAddSteamGames;
         AutoScanCheck.IsChecked = s.AutoScanGames;
@@ -24,7 +23,6 @@ public partial class SetupWizardWindow : Window
         var s = App.Settings;
 
         s.KioskMode = KioskCheck.IsChecked == true;
-        s.ControlsOverlay = OverlayCheck.IsChecked == true;
         s.AchievementsEnabled = AchievementsCheck.IsChecked == true;
         s.AutoAddSteamGames = AutoAddCheck.IsChecked == true;
         s.AutoScanGames = AutoScanCheck.IsChecked == true;

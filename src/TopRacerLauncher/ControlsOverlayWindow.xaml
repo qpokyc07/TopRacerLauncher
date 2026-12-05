@@ -1,12 +1,12 @@
 <Window x:Class="TopRacerLauncher.ControlsOverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="TopRacerLauncher — управление"
+        Title="TR Launcher — управление"
         SizeToContent="WidthAndHeight"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         ResizeMode="NoResize" WindowStartupLocation="Manual"
-        FontFamily="Segoe UI" IsHitTestVisible="False">
+         IsHitTestVisible="False">
     <Border x:Name="Shell" CornerRadius="16" Background="#8C0A0B11" BorderBrush="#26FFFFFF" BorderThickness="1"
             Padding="16,12,16,14">
         <Border.Effect>
