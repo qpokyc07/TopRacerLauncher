@@ -35,6 +35,17 @@ public static class AdSync
 
     private static DispatcherTimer? _timer;
 
+    private static void Log(string message)
+    {
+        try
+        {
+            System.IO.File.AppendAllText(
+                System.IO.Path.Combine(Path.GetTempPath(), "ad-sync.log"),
+                DateTime.Now.ToString("HH:mm:ss") + " " + message + Environment.NewLine);
+        }
+        catch { }
+    }
+
     /// <summary>Опубликован новый пост (для обновления экрана приветствия).</summary>
     public static event Action? Updated;
 
@@ -230,6 +241,7 @@ public static class AdSync
         }
         catch (Exception ex)
         {
+            Log("GitHub publish: " + ex.Message);
             return (false, ex.Message);
         }
     }
@@ -251,6 +263,8 @@ public static class AdSync
 
             if (post == null) return false;
             if (string.Equals(post.Id, App.Settings.LastAdId, StringComparison.Ordinal)) return false;
+
+            Log("GitHub: применён пост " + post.Id);
 
             App.Settings.WelcomeAdTitle = post.Title;
             App.Settings.WelcomeAdText = post.Text;
@@ -414,6 +428,8 @@ public static class AdSync
             var post = JsonSerializer.Deserialize<AdPost>(json, Json);
             if (post == null) return false;
             if (string.Equals(post.Id, App.Settings.LastAdId, StringComparison.Ordinal)) return false;
+
+            Log("GitHub: применён пост " + post.Id);
 
             App.Settings.WelcomeAdTitle = post.Title;
             App.Settings.WelcomeAdText = post.Text;

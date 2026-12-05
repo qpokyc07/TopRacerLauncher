@@ -145,7 +145,7 @@ public partial class MainWindow : Window
 
             // Рекламные посты клуба: подтягиваем из общей папки.
         AdSync.Updated += () => { try { RefreshWelcomeAd(); } catch { } };
-        try { AdSync.Start(); } catch { }
+        try { AdSync.Start(); } catch (Exception ex) { System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ad-sync.log"), "Start EX " + ex.Message + Environment.NewLine); }
 
         // Поиск друзей в локальной сети.
             try { LanPresence.Start(); } catch { }
