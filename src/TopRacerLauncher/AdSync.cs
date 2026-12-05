@@ -262,6 +262,52 @@ public static class AdSync
         }
         catch { return false; }
     }
+    // ---------- Папка Яндекс.Диска (без токена) ----------
+
+    /// <summary>
+    /// Ищет корень Яндекс.Диска на этом ПК: обычные папки, «Яндекс.Диск»,
+    /// Yandex.Disk и значения из реестра. Пусто — значит клиент не установлен.
+    /// </summary>
+    public static string? DetectYandexDiskRoot()
+    {
+        var candidates = new List<string>
+        {
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "YandexDisk"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Яндекс.Диск"),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Yandex.Disk"),
+            @"C:\YandexDisk",
+        };
+
+        // Клиент Диска пишет путь в реестр — читаем, если ветка есть.
+        try
+        {
+            foreach (var key in new[]
+            {
+                @"Software\Yandex\YandexDisk",
+                @"Software\Yandex\YandexDisk\Settings",
+            })
+            {
+                using var reg = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(key);
+                if (reg == null) continue;
+
+                foreach (var name in new[] { "Path", "Root", "DiskPath", "SyncFolder" })
+                {
+                    if (reg.GetValue(name) is string value && value.Length > 0) candidates.Add(value);
+                }
+            }
+        }
+        catch { }
+
+        foreach (var candidate in candidates)
+        {
+            try { if (Directory.Exists(candidate)) return candidate; } catch { }
+        }
+
+        return null;
+    }
+
+    /// <summary>Папка постов внутри Диска (создаётся при необходимости).</summary>
+    public static string YandexFolderPath(string root) => Path.Combine(root, "TopRacerAds");
     // ---------- Яндекс.Диск: публикация и чтение постов ----------
 
     private const string YandexApi = "https://cloud-api.yandex.net/v1/disk";

@@ -1197,6 +1197,33 @@ public partial class AdminWindow : Window
         App.SaveState();
     }
 
+    private void UseYandexFolder_Click(object sender, RoutedEventArgs e)
+    {
+        var root = AdSync.DetectYandexDiskRoot();
+        if (root == null)
+        {
+            SetAdPublishStatus("Яндекс.Диск не найден. Установите клиент Диска или укажите папку вручную.", error: true);
+            return;
+        }
+
+        var folder = AdSync.YandexFolderPath(root);
+
+        try { Directory.CreateDirectory(folder); } catch { }
+
+        AdSyncFolderBox.Text = folder;
+        AdSyncEnabledCheck.IsChecked = true;
+        AdGitHubCheck.IsChecked = false;
+        AdYandexCheck.IsChecked = false;
+
+        App.Settings.AdSyncFolder = folder;
+        App.Settings.AdSyncEnabled = true;
+        App.Settings.AdUseGitHub = false;
+        App.Settings.AdUseYandex = false;
+        App.SaveState();
+
+        SetAdPublishStatus("Папка Диска подключена: " + folder + ". Публикуйте пост кнопкой ниже.", error: false);
+    }
+
     private void PickAdImage_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
