@@ -108,6 +108,10 @@ public static class ConfigStore
             loaded.Games ??= new List<GameItem>();
             Normalize(loaded);
 
+        // Токены хранятся только зашифрованными (DPAPI текущего пользователя).
+        loaded.AdGitHubToken = Secrets.Unprotect(loaded.AdGitHubTokenProtected);
+        loaded.AdYandexToken = Secrets.Unprotect(loaded.AdYandexTokenProtected);
+
             // Защита от ручной правки: подпись не сошлась — сбрасываем пароль администратора.
             if (!ConfigProtection.Verify(loaded))
             {
@@ -177,6 +181,10 @@ public static class ConfigStore
             Directory.CreateDirectory(ConfigDirectory);
             settings.SavedAtUtc = DateTime.UtcNow;
             ConfigProtection.Apply(settings);
+
+            // Токены в файл — только зашифрованными (DPAPI, текущий пользователь).
+            settings.AdGitHubTokenProtected = Secrets.Protect(settings.AdGitHubToken);
+            settings.AdYandexTokenProtected = Secrets.Protect(settings.AdYandexToken);
 
             var json = JsonSerializer.Serialize(settings, JsonOptions);
             var tmp = ConfigPath + ".tmp";

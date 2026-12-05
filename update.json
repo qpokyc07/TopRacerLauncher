@@ -1,5 +1,5 @@
 {
-  "version": "1.9.62",
-  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.62/TopRacerLauncher.exe",
-  "notes": "1.9.62 — посты через GitHub: проверено, на клубах ничего настраивать не нужно."
+  "version": "1.9.63",
+  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.63/TopRacerLauncher.exe",
+  "notes": "1.9.63 — токены шифруются Windows (DPAPI), в config.json их больше нет."
 }

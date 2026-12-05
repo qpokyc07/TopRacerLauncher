@@ -222,8 +222,12 @@ public sealed class Settings
     /// <summary>Публиковать посты через Яндекс.Диск (REST API).</summary>
     public bool AdUseYandex { get; set; }
 
-    /// <summary>OAuth-токен Яндекс.Диска (нужен только для публикации).</summary>
+    /// <summary>OAuth-токен Яндекс.Диска (в памяти; в файл — только зашифрованным).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public string AdYandexToken { get; set; } = "";
+
+    /// <summary>Зашифрованный токен Яндекса (DPAPI).</summary>
+    public string AdYandexTokenProtected { get; set; } = "";
 
     /// <summary>Публичная ссылка на папку/файл постов — по ней читают остальные клубы.</summary>
     public string AdYandexPublicUrl { get; set; } = "";
@@ -237,8 +241,12 @@ public sealed class Settings
     /// <summary>Ветка репозитория для постов.</summary>
     public string AdGitHubBranch { get; set; } = "main";
 
-    /// <summary>Токен GitHub (нужен только для публикации; хранится локально).</summary>
+    /// <summary>Токен GitHub (в памяти; в файл — только зашифрованным).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
     public string AdGitHubToken { get; set; } = "";
+
+    /// <summary>Зашифрованный токен GitHub (DPAPI).</summary>
+    public string AdGitHubTokenProtected { get; set; } = "";
 
     /// <summary>Общая папка клубов для рекламных постов (сеть/Диск).</summary>
     public string AdSyncFolder { get; set; } = "";
