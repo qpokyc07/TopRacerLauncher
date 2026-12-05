@@ -101,6 +101,11 @@ public partial class AdminWindow : Window
         ChatNotifyCheck.IsChecked = s.ChatNotifications;
 
         AdSyncFolderBox.Text = s.AdSyncFolder;
+        AdGitHubCheck.IsChecked = s.AdUseGitHub;
+        AdRepoBox.Text = s.AdGitHubRepo;
+        AdBranchBox.Text = s.AdGitHubBranch;
+        AdTokenBox.Password = s.AdGitHubToken;
+        UpdateAdGitHubHint();
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
         FontBox.ItemsSource = AppFonts.All;
@@ -1185,11 +1190,30 @@ public partial class AdminWindow : Window
         App.SaveState();
     }
 
-    private void PublishAd_Click(object sender, RoutedEventArgs e)
+    private void AdGitHub_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.AdUseGitHub = AdGitHubCheck.IsChecked == true;
+        App.SaveState();
+        UpdateAdGitHubHint();
+    }
+
+    private void UpdateAdGitHubHint()
+    {
+        if (AdGitHubUrlText == null) return;
+
+        bool github = AdGitHubCheck.IsChecked == true;
+        AdGitHubUrlText.Visibility = github ? Visibility.Visible : Visibility.Collapsed;
+
+        if (github)
+            AdGitHubUrlText.Text = "Лаунчеры читают пост отсюда: " + AdSync.GitHubRawUrl;
+    }
+
+    private async void PublishAd_Click(object sender, RoutedEventArgs e)
     {
         var title = WelcomeAdTitleBox.Text.Trim();
         var text = WelcomeAdTextBox.Text.Trim();
-        var folder = AdSyncFolderBox.Text.Trim();
 
         if (title.Length == 0 && text.Length == 0)
         {
@@ -1200,17 +1224,37 @@ public partial class AdminWindow : Window
         // Пост сразу применяется и у нас.
         App.Settings.WelcomeAdTitle = title;
         App.Settings.WelcomeAdText = text;
-        App.Settings.AdSyncFolder = folder;
+        App.Settings.AdSyncFolder = AdSyncFolderBox.Text.Trim();
         App.Settings.AdSyncEnabled = AdSyncEnabledCheck.IsChecked == true;
+        App.Settings.AdUseGitHub = AdGitHubCheck.IsChecked == true;
+        App.Settings.AdGitHubRepo = AdRepoBox.Text.Trim();
+        App.Settings.AdGitHubBranch = AdBranchBox.Text.Trim();
+        App.Settings.AdGitHubToken = AdTokenBox.Password.Trim();
         App.SaveState();
 
-        if (!AdSync.Publish(folder, title, text, out string error))
+        if (App.Settings.AdUseGitHub)
         {
-            SetAdPublishStatus("Не удалось опубликовать: " + error, error: true);
+            SetAdPublishStatus("Публикую в GitHub…", error: false);
+
+            var (ok, error) = await AdSync.PublishToGitHubAsync(title, text);
+
+            if (ok && Owner is MainWindow main) main.RefreshWelcomeAd();
+
+            SetAdPublishStatus(ok
+                ? "Опубликовано в GitHub — лаунчеры заберут пост в течение 5 минут."
+                : "Не удалось опубликовать: " + error, error: !ok);
+
+            UpdateAdGitHubHint();
             return;
         }
 
-        if (Owner is MainWindow main) main.RefreshWelcomeAd();
+        if (!AdSync.Publish(App.Settings.AdSyncFolder, title, text, out string folderError))
+        {
+            SetAdPublishStatus("Не удалось опубликовать: " + folderError, error: true);
+            return;
+        }
+
+        if (Owner is MainWindow main2) main2.RefreshWelcomeAd();
 
         SetAdPublishStatus("Опубликовано — остальные лаунчеры заберут пост в течение 30 секунд.", error: false);
     }

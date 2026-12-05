@@ -210,6 +210,18 @@ public sealed class Settings
     /// <summary>Свой узор поверх фона: none, stripes, diag, dots, grid, rings. Пусто — из темы.</summary>
     public string BgPattern { get; set; } = "";
 
+    /// <summary>Публиковать посты через GitHub (репозиторий), а не через общую папку.</summary>
+    public bool AdUseGitHub { get; set; }
+
+    /// <summary>GitHub-репозиторий вида owner/repo.</summary>
+    public string AdGitHubRepo { get; set; } = "qpokyc07/TopRacerLauncher";
+
+    /// <summary>Ветка репозитория для постов.</summary>
+    public string AdGitHubBranch { get; set; } = "main";
+
+    /// <summary>Токен GitHub (нужен только для публикации; хранится локально).</summary>
+    public string AdGitHubToken { get; set; } = "";
+
     /// <summary>Общая папка клубов для рекламных постов (сеть/Диск).</summary>
     public string AdSyncFolder { get; set; } = "";
 

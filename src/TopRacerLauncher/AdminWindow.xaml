@@ -487,8 +487,34 @@
                         <TextBox x:Name="AdSyncFolderBox" Style="{StaticResource BaseTextBox}" Height="36"
                                  Margin="0,10,0,0" FontSize="12.5"
                                  ToolTip="Например: \\PC-ADMIN\TopRacerAds или C:\TopRacerAds"/>
-                        <CheckBox x:Name="AdSyncEnabledCheck" Content="Забирать посты из общей папки автоматически"
+                        <CheckBox x:Name="AdSyncEnabledCheck" Content="Забирать посты автоматически"
                                   Margin="0,10,0,0" Checked="AdSync_Changed" Unchecked="AdSync_Changed"/>
+
+                        <CheckBox x:Name="AdGitHubCheck" Content="Публиковать через GitHub (без общей папки)"
+                                  Margin="0,10,0,0" Checked="AdGitHub_Changed" Unchecked="AdGitHub_Changed"
+                                  ToolTip="Пост сохраняется в репозиторий, остальные лаунчеры читают его оттуда"/>
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="AdRepoBox" Grid.Column="0" Style="{StaticResource BaseTextBox}"
+                                     Height="34" FontSize="12" Margin="0,0,8,0"
+                                     ToolTip="Репозиторий вида owner/repo"/>
+                            <TextBox x:Name="AdBranchBox" Grid.Column="1" Style="{StaticResource BaseTextBox}"
+                                     Height="34" FontSize="12"
+                                     ToolTip="Ветка репозитория"/>
+                        </Grid>
+
+                        <PasswordBox x:Name="AdTokenBox" Height="34" Margin="0,8,0,0" FontSize="12"
+                                     Padding="10,0" VerticalContentAlignment="Center"
+                                     Background="{DynamicResource BgCardBrush}"
+                                     Foreground="{StaticResource TextBrush}"
+                                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                     ToolTip="Токен GitHub с правом contents: write. Хранится только на этом ПК"/>
+                        <TextBlock x:Name="AdGitHubUrlText" Text="" Style="{StaticResource SecondaryText}"
+                                   Margin="0,6,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
                         <Button Content="Опубликовать на все клубы" Height="36" HorizontalAlignment="Left"
                                 Padding="16,0" Margin="0,12,0,0" FontSize="12.5"
                                 Style="{StaticResource PrimaryButton}" Click="PublishAd_Click"/>

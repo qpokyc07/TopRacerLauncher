@@ -47,6 +47,9 @@ public partial class MainWindow : Window
     private GameViewModel? _detailVm;
 
     private readonly DispatcherTimer _friendsTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+
+    // Проверка обновлений раз в 30 минут (плюс один раз при запуске).
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromMinutes(30) };
     private string _friendsSignature = "";
 
     private readonly Dictionary<string, int> _unread = new();
@@ -128,6 +131,9 @@ public partial class MainWindow : Window
             _ = FillMissingMetadataAsync();
 
             _ = CheckUpdatesAsync();
+
+            _updateTimer.Tick += (_, _) => _ = CheckUpdatesAsync();
+            _updateTimer.Start();
 
             // Достижения могли «дозреть», пока лаунчер был закрыт: считаем после отрисовки.
             Dispatcher.BeginInvoke(new Action(() =>

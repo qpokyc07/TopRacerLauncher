@@ -1,4 +1,5 @@
 using System.IO;
+using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Windows.Threading;
@@ -108,25 +109,154 @@ public static class AdSync
         }
     }
 
+    // ---------- GitHub: публикация и чтение постов ----------
+
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(25) };
+
+    /// <summary>Адрес чтения поста из GitHub (raw).</summary>
+    public static string GitHubRawUrl =>
+        "https://raw.githubusercontent.com/" + Repo + "/" + Branch + "/" + FileName;
+
+    private static string Repo => Normalize(App.Settings.AdGitHubRepo, "qpokyc07/TopRacerLauncher");
+    private static string Branch => Normalize(App.Settings.AdGitHubBranch, "main");
+
+    private static string Normalize(string? value, string fallback) =>
+        string.IsNullOrWhiteSpace(value) ? fallback : value.Trim();
+
+    /// <summary>Публикует пост в репозиторий GitHub (нужен токен с правом contents: write).</summary>
+    public static async Task<(bool Ok, string Error)> PublishToGitHubAsync(string title, string text)
+    {
+        string error = "";
+
+        var token = (App.Settings.AdGitHubToken ?? "").Trim();
+        if (token.Length == 0)
+        {
+            return (false, "Вставьте токен GitHub (он хранится только на этом ПК).");
+        }
+
+        try
+        {
+            var post = new AdPost { Title = title.Trim(), Text = text.Trim() };
+            var content = Convert.ToBase64String(Encoding.UTF8.GetBytes(
+                JsonSerializer.Serialize(post, Json)));
+
+            var api = "https://api.github.com/repos/" + Repo + "/contents/" + FileName;
+
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(25) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TR-Launcher");
+            client.DefaultRequestHeaders.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+
+            // Узнаём sha текущего файла, если он уже есть.
+            string? sha = null;
+            try
+            {
+                using var get = await client.GetAsync(api + "?ref=" + Branch);
+                if (get.IsSuccessStatusCode)
+                {
+                    var json = await get.Content.ReadAsStringAsync();
+                    using var doc = JsonDocument.Parse(json);
+                    if (doc.RootElement.TryGetProperty("sha", out var shaProp)) sha = shaProp.GetString();
+                }
+            }
+            catch { }
+
+            var body = new Dictionary<string, object>
+            {
+                ["message"] = "Рекламный пост из лаунчера: " + (post.Title.Length > 0 ? post.Title : "без заголовка"),
+                ["content"] = content,
+                ["branch"] = Branch,
+            };
+
+            if (!string.IsNullOrEmpty(sha)) body["sha"] = sha;
+
+            using var request = new HttpRequestMessage(HttpMethod.Put, api)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json"),
+            };
+
+            using var response = await client.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                return (false, "GitHub ответил " + (int)response.StatusCode +
+                        ". Проверьте токен и права contents: write.");
+            }
+
+            App.Settings.LastAdId = post.Id;
+            App.SaveState();
+            return (true, "");
+        }
+        catch (Exception ex)
+        {
+            return (false, ex.Message);
+        }
+    }
+
+    /// <summary>Забирает пост из GitHub, если он новее текущего.</summary>
+    public static async Task<bool> TryPullFromGitHubAsync()
+    {
+        if (!App.Settings.AdSyncEnabled) return false;
+
+        try
+        {
+            var url = GitHubRawUrl + "?t=" + DateTime.UtcNow.Ticks;
+
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TR-Launcher");
+
+            var json = await client.GetStringAsync(url);
+            var post = JsonSerializer.Deserialize<AdPost>(json, Json);
+
+            if (post == null) return false;
+            if (string.Equals(post.Id, App.Settings.LastAdId, StringComparison.Ordinal)) return false;
+
+            App.Settings.WelcomeAdTitle = post.Title;
+            App.Settings.WelcomeAdText = post.Text;
+            App.Settings.WelcomeAdEnabled = true;
+            App.Settings.LastAdId = post.Id;
+            App.SaveState();
+            return true;
+        }
+        catch { return false; }
+    }
     /// <summary>Фоновое обновление: проверяем общую папку раз в 30 секунд.</summary>
     public static void Start()
     {
         if (_timer != null) return;
 
         _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+        int ticks = 0;
+
         _timer.Tick += (_, _) =>
         {
             if (TryPull(out bool changed) && changed)
             {
                 try { Updated?.Invoke(); } catch { }
             }
+
+            // GitHub проверяем раз в 5 минут: 10 тиков по 30 секунд.
+            if (++ticks % 10 != 0) return;
+
+            _ = Task.Run(async () =>
+            {
+                if (!await TryPullFromGitHubAsync()) return;
+
+                try { App.Current?.Dispatcher.Invoke(() => Updated?.Invoke()); } catch { }
+            });
         };
         _timer.Start();
 
-        // Сразу при запуске подтягиваем свежий пост.
+        // Сразу при запуске подтягиваем свежий пост: сначала папка, потом GitHub.
         if (TryPull(out bool first) && first)
         {
             try { Updated?.Invoke(); } catch { }
         }
+
+        _ = Task.Run(async () =>
+        {
+            if (!await TryPullFromGitHubAsync()) return;
+
+            try { App.Current?.Dispatcher.Invoke(() => Updated?.Invoke()); } catch { }
+        });
     }
 }
