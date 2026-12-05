@@ -210,6 +210,15 @@ public sealed class Settings
     /// <summary>Свой узор поверх фона: none, stripes, diag, dots, grid, rings. Пусто — из темы.</summary>
     public string BgPattern { get; set; } = "";
 
+    /// <summary>Общая папка клубов для рекламных постов (сеть/Диск).</summary>
+    public string AdSyncFolder { get; set; } = "";
+
+    /// <summary>Забирать посты из общей папки автоматически.</summary>
+    public bool AdSyncEnabled { get; set; } = true;
+
+    /// <summary>Id последнего показанного поста (чтобы не применять повторно).</summary>
+    public string LastAdId { get; set; } = "";
+
     /// <summary>Звук входящего звонка.</summary>
     public bool RingtoneEnabled { get; set; } = true;
 

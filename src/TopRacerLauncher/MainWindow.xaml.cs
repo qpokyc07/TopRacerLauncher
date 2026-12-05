@@ -135,7 +135,11 @@ public partial class MainWindow : Window
                 try { Achievements.Evaluate(); } catch { /* не критично */ }
             }), DispatcherPriority.Background);
 
-            // Поиск друзей в локальной сети.
+            // Рекламные посты клуба: подтягиваем из общей папки.
+        AdSync.Updated += () => { try { RefreshWelcomeAd(); } catch { } };
+        try { AdSync.Start(); } catch { }
+
+        // Поиск друзей в локальной сети.
             try { LanPresence.Start(); } catch { }
             LanPresence.CallInvited += OnCallInvited;
             LanPresence.MessageReceived += OnChatMessage;

@@ -100,6 +100,9 @@ public partial class AdminWindow : Window
         RingtoneCheck.IsChecked = s.RingtoneEnabled;
         ChatNotifyCheck.IsChecked = s.ChatNotifications;
 
+        AdSyncFolderBox.Text = s.AdSyncFolder;
+        AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
+
         FontBox.ItemsSource = AppFonts.All;
         FontBox.SelectedItem = AppFonts.All.Contains(s.AppFont) ? s.AppFont : AppFonts.All[0];
         AchievementsCheck.IsChecked = s.AchievementsEnabled;
@@ -1172,6 +1175,53 @@ public partial class AdminWindow : Window
         if (Owner is MainWindow main) main.RefreshWelcomeAd();
 
         SetWelcomeAdStatus("Сохранено — текст уже на экране приветствия.", error: false);
+    }
+
+    private void AdSync_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.AdSyncEnabled = AdSyncEnabledCheck.IsChecked == true;
+        App.SaveState();
+    }
+
+    private void PublishAd_Click(object sender, RoutedEventArgs e)
+    {
+        var title = WelcomeAdTitleBox.Text.Trim();
+        var text = WelcomeAdTextBox.Text.Trim();
+        var folder = AdSyncFolderBox.Text.Trim();
+
+        if (title.Length == 0 && text.Length == 0)
+        {
+            SetAdPublishStatus("Сначала заполните заголовок или текст поста.", error: true);
+            return;
+        }
+
+        // Пост сразу применяется и у нас.
+        App.Settings.WelcomeAdTitle = title;
+        App.Settings.WelcomeAdText = text;
+        App.Settings.AdSyncFolder = folder;
+        App.Settings.AdSyncEnabled = AdSyncEnabledCheck.IsChecked == true;
+        App.SaveState();
+
+        if (!AdSync.Publish(folder, title, text, out string error))
+        {
+            SetAdPublishStatus("Не удалось опубликовать: " + error, error: true);
+            return;
+        }
+
+        if (Owner is MainWindow main) main.RefreshWelcomeAd();
+
+        SetAdPublishStatus("Опубликовано — остальные лаунчеры заберут пост в течение 30 секунд.", error: false);
+    }
+
+    private void SetAdPublishStatus(string message, bool error)
+    {
+        AdPublishStatus.Text = message;
+        AdPublishStatus.Foreground = error
+            ? FindResource("DangerBrush") as Brush ?? Brushes.OrangeRed
+            : FindResource("AccentBrush") as Brush ?? Brushes.White;
+        AdPublishStatus.Visibility = Visibility.Visible;
     }
 
     private void SetWelcomeAdStatus(string message, bool error)
