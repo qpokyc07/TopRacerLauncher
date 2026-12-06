@@ -167,6 +167,7 @@ public partial class App : Application
         // Отладочные режимы для проверки отрисовки окон. В релизной сборке их нет:
         // иначе флаг в ярлыке открывал бы админ-меню без пароля.
         if (TryRunDemo(e.Args)) return;
+        if (TryRunFriendsShot(e.Args)) return;
         if (TryRunShot(e.Args)) return;
 #endif
 
@@ -366,6 +367,59 @@ public partial class App : Application
     /// Отладочный скриншот окна (только DEBUG): --shot-admin=путь.png, --shot-main=путь.png.
     /// Окно создаётся за экраном и рисуется в PNG — удобно проверять вёрстку.
     /// </summary>
+    /// <summary>DEBUG: снимок окна «Друзья в сети».</summary>
+    private bool TryRunFriendsShot(string[] args)
+    {
+        var arg = args.FirstOrDefault(a => a.StartsWith("--shot-friends", StringComparison.OrdinalIgnoreCase));
+        if (arg == null) return false;
+
+        var window = new FriendsWindow(
+            () => new List<FriendVm>
+            {
+                new() { Name = "Первый ПК", Status = "в сети", NameBrush = System.Windows.Media.Brushes.Orange },
+                new() { Name = "Второй ПК", Status = "играет: Standoff 2", NameBrush = System.Windows.Media.Brushes.MediumPurple },
+                new() { Name = "Третий ПК", Status = "печатает…", NameBrush = System.Windows.Media.Brushes.LightGreen },
+            },
+            _ => { },
+            _ => { }) { Width = 420 };
+
+        window.Show();
+
+        var wait = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+        wait.Tick += (_, _) =>
+        {
+            wait.Stop();
+
+            try
+            {
+                var root = (FrameworkElement)window.Content;
+                int w = Math.Max(1, (int)Math.Ceiling(root.ActualWidth));
+                int h = Math.Max(1, (int)Math.Ceiling(root.ActualHeight));
+
+                var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    w, h, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+                rtb.Render(root);
+
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
+
+                var value = arg.Length > "--shot-friends=".Length ? arg["--shot-friends=".Length..] : "";
+                var file = Path.IsPathRooted(value) && value.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+                    ? value
+                    : Path.Combine(Path.GetTempPath(), "shot-friends.png");
+
+                using var stream = File.Create(file);
+                encoder.Save(stream);
+            }
+            catch { }
+
+            Shutdown();
+        };
+        wait.Start();
+
+        return true;
+    }
+
     private bool TryRunShot(string[] args)
     {
         string? Arg(string name) => args.FirstOrDefault(a => a.StartsWith(name, StringComparison.OrdinalIgnoreCase));

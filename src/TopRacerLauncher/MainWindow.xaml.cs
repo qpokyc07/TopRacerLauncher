@@ -769,6 +769,21 @@ public partial class MainWindow : Window
         FriendsEmpty.Visibility = peers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
+    /// <summary>Актуальный список друзей для окна и панелей.</summary>
+    public List<FriendVm> BuildFriendItems()
+    {
+        var peers = LanPresence.GetPeers();
+
+        return peers.Select(p => new FriendVm
+        {
+            Peer = p,
+            Name = p.Name,
+            Status = p.Status,
+            Typing = _typing.ContainsKey(p.Id),
+            NameBrush = ThemeBrush(p.Theme),
+            Unread = _unread.TryGetValue(p.Id, out int n) ? n : 0,
+        }).ToList();
+    }
     /// <summary>Пришло сообщение от друга.</summary>
     private void OnChatMessage(LanPeer peer, string text)
     {
@@ -848,6 +863,16 @@ public partial class MainWindow : Window
         RefreshFriends();
 
         ChatWindow.Open(peer, this);
+    }
+
+    private void Friends_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new FriendsWindow(
+            BuildFriendItems,
+            vm => OpenChat(vm.Peer),
+            vm => CallLauncher.Call(vm.Peer, this)) { Owner = this };
+
+        window.Show();
     }
 
     private void FriendChat_Click(object sender, RoutedEventArgs e)
