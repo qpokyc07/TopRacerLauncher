@@ -104,6 +104,7 @@ public partial class MainWindow : Window
             CleanupOrphanMedia();
             RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
             _tick.Start();
 
@@ -162,6 +163,7 @@ public partial class MainWindow : Window
 
         RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
     }
 
@@ -290,6 +292,27 @@ public partial class MainWindow : Window
             transform.X = baseX + Math.Sin(_snowTime + phase) * amplitude;
         }
     }
+    /// <summary>Боковая панель и режим друзей из админки.</summary>
+    public void ApplyHomeLayout()
+    {
+        try
+        {
+            if (RightRail != null)
+                RightRail.Visibility = App.Settings.SidePanelVisible ? Visibility.Visible : Visibility.Collapsed;
+
+            var mode = App.Settings.FriendsMode ?? "side";
+
+            if (FriendsPanel != null)
+                FriendsPanel.Visibility = mode == "off" ? Visibility.Collapsed : Visibility.Visible;
+
+            if (FriendsStrip != null)
+                FriendsStrip.Visibility = mode == "bottom" ? Visibility.Visible : Visibility.Collapsed;
+
+            RefreshFriends();
+        }
+        catch { }
+    }
+
     /// <summary>Перестраивает снег после изменения настроек.</summary>
     public void RebuildSnow() => BuildSnow();
 
@@ -526,6 +549,7 @@ public partial class MainWindow : Window
         _warned5 = _warned1 = false;
         RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
 
         var s = App.Settings;
@@ -554,6 +578,7 @@ public partial class MainWindow : Window
         App.SaveState();
         RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
 
         RequestUnlockOrExit();
@@ -566,6 +591,7 @@ public partial class MainWindow : Window
         {
             RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
             _tick.Start();
 
@@ -737,6 +763,8 @@ public partial class MainWindow : Window
         }).ToList();
 
         FriendsList.ItemsSource = items;
+        if (FriendsStripItems != null) FriendsStripItems.ItemsSource = items;
+        if (FriendsStripEmpty != null) FriendsStripEmpty.Visibility = peers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         FriendsCount.Text = peers.Count == 0 ? "" : peers.Count.ToString();
         FriendsEmpty.Visibility = peers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -1235,6 +1263,7 @@ public partial class MainWindow : Window
         App.Settings.ShowPcSpecs = false;
         App.SaveState();
         ApplyPanelSettings();
+        ApplyHomeLayout();
     }
 
     private void ToggleDetails_Click(object sender, RoutedEventArgs e)
@@ -1387,6 +1416,7 @@ public partial class MainWindow : Window
         {
             RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
             _tick.Start();
 
@@ -1791,6 +1821,7 @@ public partial class MainWindow : Window
                 App.Settings.ShowPcSpecs = !App.Settings.ShowPcSpecs;
                 App.SaveState();
                 ApplyPanelSettings();
+        ApplyHomeLayout();
             },
         });
         items.Add(new PaletteItem { Title = "Проверить обновления", Subtitle = "Версия " + UpdateService.CurrentVersion, Run = () => _ = CheckUpdatesAsync() });
@@ -1818,6 +1849,7 @@ public partial class MainWindow : Window
         // В админ-меню могли добавить игры, изменить время, тему, пропорции или фон.
         ApplyCardSettings();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
         WindowState = App.Settings.FullScreen ? WindowState.Maximized : WindowState.Normal;
         RebuildLibrary();
@@ -1825,6 +1857,7 @@ public partial class MainWindow : Window
         RefreshAfisha();
         RefreshUi();
         ApplyPanelSettings();
+        ApplyHomeLayout();
         LoadPcInfo();
 
         if (App.Settings.Locked)

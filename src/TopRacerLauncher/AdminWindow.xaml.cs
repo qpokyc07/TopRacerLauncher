@@ -111,6 +111,10 @@ public partial class AdminWindow : Window
         UpdateAdGitHubHint();
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
+        SidePanelCheck.IsChecked = s.SidePanelVisible;
+        FriendsModeBox.ItemsSource = new[] { "Справа", "Полосой снизу", "Скрыть" };
+        FriendsModeBox.SelectedIndex = s.FriendsMode switch { "bottom" => 1, "off" => 2, _ => 0 };
+
         SnowCheck.IsChecked = s.SnowEnabled;
         SnowDensityBox.ItemsSource = new[] { "Мало", "Средне", "Много" };
         SnowDensityBox.SelectedIndex = Math.Clamp(s.SnowDensity - 1, 0, 2);
@@ -1396,6 +1400,7 @@ public partial class AdminWindow : Window
             ("session", "Таймер и игры", "сессия, минуты, библиотека", PageSession),
             ("stats",   "Статистика",    "история и часы по играм",       PageStats),
             ("club",    "Клуб",          "промокоды, посты, афиша",              PageClub),
+            ("home",    "Экран",         "боковая панель и друзья",            PageHome),
             ("comm",    "Связь",         "микрофон, звонки, оверлей",            PageComm),
             ("system",  "Система",       "пароль, оформление, обновления", PageSystem),
         };
@@ -1740,6 +1745,32 @@ public partial class AdminWindow : Window
         var room = VoiceEngine.RoomId;
         VoiceEngine.LeaveCall();
         VoiceEngine.StartCall(room);
+    }
+
+    private void SidePanel_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.SidePanelVisible = SidePanelCheck.IsChecked == true;
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.ApplyHomeLayout();
+    }
+
+    private void FriendsMode_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded || FriendsModeBox.SelectedIndex < 0) return;
+
+        App.Settings.FriendsMode = FriendsModeBox.SelectedIndex switch
+        {
+            1 => "bottom",
+            2 => "off",
+            _ => "side",
+        };
+
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.ApplyHomeLayout();
     }
 
     private void Snow_Changed(object sender, RoutedEventArgs e)

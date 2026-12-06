@@ -683,7 +683,29 @@
 
                 </StackPanel>
 
-                <StackPanel x:Name="PageSystem" Visibility="Collapsed">
+                <StackPanel x:Name="PageHome" Visibility="Collapsed">
+
+                <Border Style="{StaticResource PanelCard}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Главный экран" Style="{StaticResource H1Text}"/>
+                        <TextBlock Text="Что видит гость на главном экране: боковая панель с описанием игры и список друзей."
+                                   Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                        <CheckBox x:Name="SidePanelCheck" Content="Показывать боковую панель (описание игры и друзья)"
+                                  Margin="0,14,0,0" Checked="SidePanel_Changed" Unchecked="SidePanel_Changed"
+                                  ToolTip="Выключите — библиотека игр растянется на всю ширину окна"/>
+
+                        <TextBlock Text="Друзья" Style="{StaticResource SecondaryText}" Margin="0,16,0,6"/>
+                        <ComboBox x:Name="FriendsModeBox" Width="240" HorizontalAlignment="Left"
+                                  Style="{StaticResource DarkComboBox}"
+                                  SelectionChanged="FriendsMode_Changed"/>
+                        <TextBlock Text="«Полосой снизу» — компактная строка под библиотекой: имя друга и кнопка звонка. «Скрыть» — друзей нет совсем."
+                                   Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+<StackPanel x:Name="PageSystem" Visibility="Collapsed">
 
                     <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
                         <StackPanel>

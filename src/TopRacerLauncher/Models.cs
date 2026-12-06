@@ -213,6 +213,12 @@ public sealed class Settings
     /// <summary>Картинка к рекламному посту (необязательно).</summary>
     public string WelcomeAdImagePath { get; set; } = "";
 
+    /// <summary>Показывать боковую панель (описание игры и друзья) на главном экране.</summary>
+    public bool SidePanelVisible { get; set; } = true;
+
+    /// <summary>Где друзья: side — справа, bottom — полоса снизу, off — скрыть.</summary>
+    public string FriendsMode { get; set; } = "side";
+
     /// <summary>Падающий снег на фоне главного экрана.</summary>
     public bool SnowEnabled { get; set; }
 
