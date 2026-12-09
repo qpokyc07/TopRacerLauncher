@@ -20,6 +20,32 @@ public enum GateMode
 
 public partial class LoginWindow : Window
 {
+    /// <summary>Текст окна входа подстраивается под светлый или тёмный фон темы.</summary>
+    private void ApplyReadableTextColors()
+    {
+        try
+        {
+            var background = (TryFindResource("BgWindowBrush") as System.Windows.Media.SolidColorBrush)?.Color;
+            if (background is null) return;
+
+            var c = background.Value;
+            bool lightBg = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) > 150;
+
+            var primary = lightBg
+                ? System.Windows.Media.Color.FromRgb(0x1A, 0x1D, 0x24)
+                : System.Windows.Media.Color.FromRgb(0xED, 0xF2, 0xFB);
+
+            var secondary = lightBg
+                ? System.Windows.Media.Color.FromRgb(0x55, 0x5F, 0x6E)
+                : System.Windows.Media.Color.FromRgb(0x9F, 0xB0, 0xC4);
+
+            TitleText.Foreground = new System.Windows.Media.SolidColorBrush(primary);
+            SubtitleText.Foreground = new System.Windows.Media.SolidColorBrush(secondary);
+            VersionLabel.Foreground = new System.Windows.Media.SolidColorBrush(secondary);
+        }
+        catch { }
+    }
+
     private readonly GateMode _mode;
     private int _failedAttempts;
     private readonly DispatcherTimer _lockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -28,6 +54,10 @@ public partial class LoginWindow : Window
     public LoginWindow(GateMode mode)
     {
         InitializeComponent();
+
+        try { VersionLabel.Text = "TR Launcher — версия " + UpdateService.CurrentVersion; } catch { }
+
+        ApplyReadableTextColors();
         _mode = mode;
         ApplyMode();
         Loaded += (_, _) => PasswordInput.Focus();
@@ -65,7 +95,7 @@ public partial class LoginWindow : Window
 
             default:
                 // Обычный вход: крестик доступен, чтобы можно было закрыть приложение без пароля.
-                TitleText.Text = "Вход в TopRacerLauncher";
+                TitleText.Text = "Вход в TR Launcher";
                 SubtitleText.Text = "Введите пароль администратора";
                 CancelButton.Visibility = Visibility.Collapsed;
                 CloseButton.Visibility = Visibility.Visible;

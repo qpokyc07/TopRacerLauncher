@@ -96,6 +96,12 @@ public partial class MainWindow : Window
         {
             UpdateLockIndicator();
 
+            // «Как играть» — ровно по центру: невидимый баланс слева равен ширине акции.
+            PromoFreeButton.SizeChanged += (_, _) =>
+                Dispatcher.BeginInvoke(new Action(AlignPromoNextToHelp), DispatcherPriority.Loaded);
+
+            Dispatcher.BeginInvoke(new Action(AlignPromoNextToHelp), DispatcherPriority.Loaded);
+
             if (App.Settings.FullScreen)
                 WindowState = WindowState.Maximized;
 
@@ -292,6 +298,30 @@ public partial class MainWindow : Window
             transform.X = baseX + Math.Sin(_snowTime + phase) * amplitude;
         }
     }
+    /// <summary>Ставит акцию «30 минут» сразу справа от кнопки «Как играть».</summary>
+    private void AlignPromoNextToHelp()
+    {
+        try
+        {
+
+            if (PromoBalance == null || PromoFreeButton == null) return;
+
+            // Невидимый баланс слева повторяет ширину акции — «Как играть» остаётся ровно по центру.
+            double width = PromoFreeButton.ActualWidth;
+
+            if (width <= 0)
+            {
+                PromoFreeButton.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                width = PromoFreeButton.DesiredSize.Width;
+            }
+
+            if (width <= 0) return;
+
+            PromoBalance.Width = width;
+        }
+        catch { }
+    }
+
     /// <summary>Боковая панель и режим друзей из админки.</summary>
     public void ApplyHomeLayout()
     {

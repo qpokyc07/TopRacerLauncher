@@ -438,10 +438,11 @@ public partial class App : Application
         var overlayArg = Arg("--shot-overlay");
         var controlsArg = Arg("--shot-controls");
         var dialogArg = Arg("--shot-dialog");
+        var loginArg = Arg("--shot-login");
         var legalArg = Arg("--shot-legal");
         var wizardArg = Arg("--shot-wizard");
         var aboutArg = Arg("--shot-about");
-        if (mainArg == null && adminArg == null && overlayArg == null && controlsArg == null && dialogArg == null && legalArg == null && wizardArg == null && aboutArg == null) return false;
+        if (mainArg == null && adminArg == null && overlayArg == null && controlsArg == null && dialogArg == null && legalArg == null && wizardArg == null && aboutArg == null && loginArg == null) return false;
 
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -483,7 +484,9 @@ public partial class App : Application
 
         if (controlsArg != null) ControlsOverlayWindow.SuppressAutoPlace = true;
 
-        Window window = aboutArg != null
+        Window window = loginArg != null
+            ? new LoginWindow(GateMode.Login)
+            : aboutArg != null
             ? new AboutWindow()
             : wizardArg != null
             ? new SetupWizardWindow()
@@ -556,7 +559,8 @@ public partial class App : Application
                     var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
                     encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
 
-                    var file = aboutArg != null ? Path.Combine(Path.GetTempPath(), "shot-about.png")
+                    var file = loginArg != null ? Path.Combine(Path.GetTempPath(), "shot-login.png")
+                        : aboutArg != null ? Path.Combine(Path.GetTempPath(), "shot-about.png")
                         : wizardArg != null ? Path.Combine(Path.GetTempPath(), "shot-wizard.png")
                         : legalArg != null ? Path.Combine(Path.GetTempPath(), "shot-legal.png")
                         : dialogArg != null ? Path.Combine(Path.GetTempPath(), "shot-dialog.png")

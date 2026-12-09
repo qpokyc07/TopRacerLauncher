@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:TopRacerLauncher"
         Title="TR Launcher"
-        Width="540" Height="268"
+        Width="540" Height="296"
         WindowStyle="None" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BgWindowBrush}"
@@ -23,7 +23,7 @@
         <!-- Заголовок -->
         <Grid Grid.Row="0" Background="{DynamicResource BgPanelBrush}">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="14,0,0,0">
-                <TextBlock Text="TopRacer" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextBrush}"/>
+                <TextBlock Text="TR" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextBrush}"/>
                 <TextBlock Text="Launcher" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource AccentBrush}" Margin="4,0,0,0"/>
             </StackPanel>
             <Button x:Name="CloseButton" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"
@@ -45,11 +45,11 @@
             </Border>
 
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock x:Name="TitleText" Text="Вход в TopRacerLauncher"
+                <TextBlock x:Name="TitleText" Text="Вход в TR Launcher"
                            FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextBrush}"
                            TextWrapping="Wrap"/>
                 <TextBlock x:Name="SubtitleText" Text="Введите пароль администратора"
-                           FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="11.5" Foreground="#9FB0C4"
                            TextWrapping="Wrap" Margin="0,4,0,0"/>
 
                 <local:MaskedInput x:Name="PasswordInput" Style="{StaticResource BaseTextBox}" Height="36"
@@ -66,8 +66,12 @@
                     <Button x:Name="SubmitButton" Grid.Column="0" Content="Войти" Style="{StaticResource PrimaryButton}"
                             Height="36" FontSize="13" Click="Submit_Click" IsDefault="True"/>
                     <Button x:Name="CancelButton" Grid.Column="1" Content="Отмена" Style="{StaticResource BaseButton}"
-                            Height="36" FontSize="12" Margin="8,0,0,0" Click="Close_Click" IsCancel="True"/>
+                            Height="36" FontSize="12" Margin="8,0,0,0" Foreground="{StaticResource TextBrush}"
+                            Click="Close_Click" IsCancel="True"/>
                 </Grid>
+
+                <TextBlock x:Name="VersionLabel" Text="" FontSize="11" HorizontalAlignment="Right"
+                           Foreground="{StaticResource TextSecondaryBrush}" Margin="0,12,0,0"/>
             </StackPanel>
         </Grid>
     </Grid>
