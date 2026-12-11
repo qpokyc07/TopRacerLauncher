@@ -116,19 +116,19 @@
                         <BeginStoryboard>
                             <Storyboard RepeatBehavior="Forever" AutoReverse="True">
                                 <DoubleAnimation Storyboard.TargetName="AuroraScale1" Storyboard.TargetProperty="ScaleX"
-                                                 To="1.35" Duration="0:0:17">
+                                                 To="1.22" Duration="0:0:44">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraScale1" Storyboard.TargetProperty="ScaleY"
-                                                 To="1.25" Duration="0:0:17">
+                                                 To="1.16" Duration="0:0:44">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift1" Storyboard.TargetProperty="X"
-                                                 To="60" Duration="0:0:26">
+                                                 To="42" Duration="0:0:68">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift1" Storyboard.TargetProperty="Y"
-                                                 To="-40" Duration="0:0:26">
+                                                 To="-28" Duration="0:0:68">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                             </Storyboard>
@@ -155,19 +155,19 @@
                         <BeginStoryboard>
                             <Storyboard RepeatBehavior="Forever" AutoReverse="True">
                                 <DoubleAnimation Storyboard.TargetName="AuroraScale2" Storyboard.TargetProperty="ScaleX"
-                                                 To="1.28" Duration="0:0:23">
+                                                 To="1.18" Duration="0:0:60">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraScale2" Storyboard.TargetProperty="ScaleY"
-                                                 To="1.4" Duration="0:0:23">
+                                                 To="1.24" Duration="0:0:60">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift2" Storyboard.TargetProperty="X"
-                                                 To="-70" Duration="0:0:31">
+                                                 To="-48" Duration="0:0:81">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift2" Storyboard.TargetProperty="Y"
-                                                 To="50" Duration="0:0:31">
+                                                 To="34" Duration="0:0:81">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                             </Storyboard>

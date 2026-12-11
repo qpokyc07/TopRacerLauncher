@@ -152,6 +152,31 @@ public partial class App : Application
         Themes.Apply(Settings.AccentTheme);
         AppFonts.Apply(Settings.AppFont);
 
+        // Обновление проверяем ДО входа в лаунчер: если вышла новая версия —
+        // сразу показываем окно обновления, не пуская гостя на старую версию.
+        if (!smoke && !demoMode)
+        {
+            try
+            {
+                var updateSource = Settings.UpdateUrl;
+
+                if (!string.IsNullOrWhiteSpace(updateSource))
+                {
+                    using var updateCts = new CancellationTokenSource(TimeSpan.FromSeconds(7));
+
+                    var updateInfo = UpdateService.CheckAsync(updateSource, updateCts.Token)
+                                                 .GetAwaiter().GetResult();
+
+                    if (updateInfo != null)
+                    {
+                        var updateWindow = new UpdateWindow(updateInfo, updateSource);
+                        updateWindow.ShowDialog();
+                    }
+                }
+            }
+            catch { /* нет интернета — спокойно работаем дальше */ }
+        }
+
         // Фоновое автодополнение библиотеки из Steam (новые appmanifest).
         if (!smoke && !demoMode)
         {
