@@ -462,6 +462,9 @@ public partial class MainWindow : Window
 
     // ---------- Библиотека ----------
 
+    /// <summary>Публично: обновить библиотеку после массового удаления.</summary>
+    public void RebuildLibraryPublic() => RebuildLibrary();
+
     private void RebuildLibrary()
     {
         App.Library.Items.Clear();

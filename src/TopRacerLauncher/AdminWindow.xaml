@@ -160,6 +160,9 @@
                                     Style="{StaticResource PrimaryButton}" Click="ScanGames_Click"/>
                             <Button Content="Добавить вручную" Height="40" Padding="16,0" Margin="10,0,0,0"
                                     Style="{StaticResource BaseButton}" Click="AddGame_Click"/>
+                            <Button Content="Удалить все ярлыки" Height="40" Padding="16,0" Margin="10,0,0,0"
+                                    Style="{StaticResource BaseButton}" Click="ClearAllGames_Click"
+                                    ToolTip="Очистить библиотеку: убрать все добавленные игры и ярлыки"/>
                             <Button Content="Обложки для всех" Height="40" Padding="16,0" Margin="10,0,0,0"
                                     Style="{StaticResource BaseButton}" Click="FetchAllCovers_Click"
                                     ToolTip="Найти обложки и фоны в Steam для игр без картинок"/>

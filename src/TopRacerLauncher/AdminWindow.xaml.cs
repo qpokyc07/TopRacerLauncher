@@ -1759,6 +1759,33 @@ public partial class AdminWindow : Window
         if (Owner is MainWindow main) main.ApplyWelcomeLayout();
     }
 
+    private void ClearAllGames_Click(object sender, RoutedEventArgs e)
+    {
+        int count = App.Settings.Games.Count;
+
+        if (count == 0)
+        {
+            MessageBox.Show(this, "Библиотека и так пустая.", "Удалить все ярлыки",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var answer = MessageBox.Show(this,
+            "Удалить все игры из библиотеки? Их " + count + " шт.\n\n" +
+            "Пароль, таймер, промокоды и статистика не затрагиваются.",
+            "Удалить все ярлыки", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+        if (answer != MessageBoxResult.Yes) return;
+
+        App.Settings.Games.Clear();
+        App.SaveState();
+
+        try { if (Owner is MainWindow main) main.RebuildLibraryPublic(); } catch { }
+
+        MessageBox.Show(this, "Удалено: " + count + ". Библиотека пуста.",
+            "Удалить все ярлыки", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     private void PickNoveltyImage_Click(object sender, RoutedEventArgs e)
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
