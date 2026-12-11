@@ -1,5 +1,5 @@
 {
-  "version": "1.9.70",
-  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.70/TopRacerLauncher.exe",
-  "notes": "1.9.70 — спокойный фон, проверка обновлений при запуске."
+  "version": "1.9.71",
+  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.71/TopRacerLauncher.exe",
+  "notes": "1.9.71 — исправлен запуск после 1.9.70, спокойный фон и проверка обновлений при старте."
 }

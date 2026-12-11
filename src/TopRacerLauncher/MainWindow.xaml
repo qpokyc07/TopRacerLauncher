@@ -124,11 +124,11 @@
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift1" Storyboard.TargetProperty="X"
-                                                 To="42" Duration="0:0:68">
+                                                 To="42" Duration="0:1:08">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift1" Storyboard.TargetProperty="Y"
-                                                 To="-28" Duration="0:0:68">
+                                                 To="-28" Duration="0:1:08">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                             </Storyboard>
@@ -155,19 +155,19 @@
                         <BeginStoryboard>
                             <Storyboard RepeatBehavior="Forever" AutoReverse="True">
                                 <DoubleAnimation Storyboard.TargetName="AuroraScale2" Storyboard.TargetProperty="ScaleX"
-                                                 To="1.18" Duration="0:0:60">
+                                                 To="1.18" Duration="0:1:00">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraScale2" Storyboard.TargetProperty="ScaleY"
-                                                 To="1.24" Duration="0:0:60">
+                                                 To="1.24" Duration="0:1:00">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift2" Storyboard.TargetProperty="X"
-                                                 To="-48" Duration="0:0:81">
+                                                 To="-48" Duration="0:1:21">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                                 <DoubleAnimation Storyboard.TargetName="AuroraShift2" Storyboard.TargetProperty="Y"
-                                                 To="34" Duration="0:0:81">
+                                                 To="34" Duration="0:1:21">
                                     <DoubleAnimation.EasingFunction><SineEase EasingMode="EaseInOut"/></DoubleAnimation.EasingFunction>
                                 </DoubleAnimation>
                             </Storyboard>
