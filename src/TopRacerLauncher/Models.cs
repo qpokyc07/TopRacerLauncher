@@ -303,6 +303,9 @@ public sealed class Settings
     /// <summary>Положение оверлея: bottom, left, right.</summary>
     public string OverlayPosition { get; set; } = "bottom";
 
+    /// <summary>Прозрачность оверлея в процентах (40–100).</summary>
+    public int OverlayOpacity { get; set; } = 90;
+
     /// <summary>Appid, которые админ удалил из библиотеки: заново не добавляем.</summary>
     public List<string> RemovedSteamIds { get; set; } = new();
 

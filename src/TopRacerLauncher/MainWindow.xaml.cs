@@ -1797,6 +1797,44 @@ public partial class MainWindow : Window
         return IntPtr.Zero;
     }
 
+    /// <summary>Ctrl+Shift+3 — положение оверлея по кругу: снизу → слева → справа.</summary>
+    private void CycleOverlayPosition()
+    {
+        App.Settings.OverlayPosition = App.Settings.OverlayPosition switch
+        {
+            "left" => "right",
+            "right" => "bottom",
+            _ => "left",
+        };
+
+        App.SaveState();
+
+        if (ControlsOverlayWindow.IsVisible)
+        {
+            var title = App.Runner.CurrentTitle ?? "";
+            ControlsOverlayWindow.Show(string.IsNullOrWhiteSpace(title) ? "Игра" : title);
+        }
+    }
+
+    /// <summary>Ctrl+Alt+3 — прозрачность оверлея по кругу: 90 → 70 → 50 → 90.</summary>
+    private void CycleOverlayOpacity()
+    {
+        App.Settings.OverlayOpacity = App.Settings.OverlayOpacity switch
+        {
+            90 => 70,
+            70 => 50,
+            _ => 90,
+        };
+
+        App.SaveState();
+
+        if (ControlsOverlayWindow.IsVisible)
+        {
+            var title = App.Runner.CurrentTitle ?? "";
+            ControlsOverlayWindow.Show(string.IsNullOrWhiteSpace(title) ? "Игра" : title);
+        }
+    }
+
     /// <summary>Ctrl+3 — показать/спрятать оверлей с клавишами.</summary>
     private void ToggleOverlayByHotkey()
     {

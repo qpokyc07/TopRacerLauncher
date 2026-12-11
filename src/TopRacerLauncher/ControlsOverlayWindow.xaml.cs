@@ -104,6 +104,7 @@ public partial class ControlsOverlayWindow : Window
 
         _instance = new ControlsOverlayWindow(gameTitle, used, hint.Note);
         _instance.Closed += (_, _) => _instance = null;
+        _instance.Opacity = Math.Clamp(App.Settings.OverlayOpacity, 40, 100) / 100.0;
         _instance.Show();
 
         Log("показан: " + gameTitle + " (" + used.Count + " клавиш)");
