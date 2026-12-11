@@ -216,6 +216,15 @@ public sealed class Settings
     /// <summary>Показывать боковую панель (описание игры и друзья) на главном экране.</summary>
     public bool SidePanelVisible { get; set; } = true;
 
+    /// <summary>Показывать «Новинки клуба» на приветствии и делить экран на две половины.</summary>
+    public bool ClubNoveltiesEnabled { get; set; }
+
+    /// <summary>Картинка новинок клуба.</summary>
+    public string ClubNoveltiesImagePath { get; set; } = "";
+
+    /// <summary>Статичный фон: анимация фона выключена, картинка размыта.</summary>
+    public bool StaticBackground { get; set; }
+
     /// <summary>Где друзья: side — справа, bottom — полоса снизу, off — скрыть.</summary>
     public string FriendsMode { get; set; } = "side";
 

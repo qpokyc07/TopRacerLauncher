@@ -111,6 +111,8 @@ public partial class MainWindow : Window
             RefreshUi();
         ApplyPanelSettings();
         ApplyHomeLayout();
+        ApplyWelcomeLayout();
+        ApplyBackgroundMode();
         LoadPcInfo();
             _tick.Start();
 
@@ -343,6 +345,75 @@ public partial class MainWindow : Window
         catch { }
     }
 
+    /// <summary>Показывает/прячет «Новинки клуба» и делит экран приветствия на две половины.</summary>
+    /// <summary>DEBUG: показать экран приветствия для снимка.</summary>
+    public void ShowWelcomeForShot() => ShowWelcome();
+
+    public void ApplyWelcomeLayout()
+    {
+        try
+        {
+            bool split = App.Settings.ClubNoveltiesEnabled;
+
+            if (NoveltyCard != null)
+                NoveltyCard.Visibility = split ? Visibility.Visible : Visibility.Collapsed;
+
+            if (WelcomeLeftCol != null)
+                WelcomeLeftCol.Width = split ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+
+            if (WelcomeGap != null)
+                WelcomeGap.Width = split ? new GridLength(26) : new GridLength(0);
+
+            // Картинка новинок (если задана).
+            var path = App.Settings.ClubNoveltiesImagePath;
+
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.UriSource = new Uri(path);
+                bmp.EndInit();
+                bmp.Freeze();
+
+                NoveltyImage.Source = bmp;
+                NoveltyImage.Visibility = Visibility.Visible;
+                NoveltyPlaceholder.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                NoveltyImage.Source = null;
+                NoveltyImage.Visibility = Visibility.Collapsed;
+                NoveltyPlaceholder.Visibility = Visibility.Visible;
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>Статичный фон: без движения и без параллакса, картинка мягко размыта.</summary>
+    public void ApplyBackgroundMode()
+    {
+        try
+        {
+            bool staticMode = App.Settings.StaticBackground;
+
+            if (AuroraLayer != null)
+                AuroraLayer.Visibility = staticMode ? Visibility.Collapsed : Visibility.Visible;
+
+            if (AppBackgroundImage != null)
+            {
+                AppBackgroundImage.Effect = staticMode
+                    ? new System.Windows.Media.Effects.BlurEffect { Radius = 26, KernelType = System.Windows.Media.Effects.KernelType.Gaussian }
+                    : null;
+
+                AppBackgroundImage.Opacity = staticMode ? 0.7 : 0.55;
+            }
+
+            if (staticMode && CinemaShift != null)
+                CinemaShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty, null);
+        }
+        catch { }
+    }
     /// <summary>Перестраивает снег после изменения настроек.</summary>
     public void RebuildSnow() => BuildSnow();
 
@@ -1011,6 +1082,8 @@ public partial class MainWindow : Window
         // Лёгкий параллакс кинематографичного фона: он «плывёт» медленнее карточек.
         // Параллакс фона: медленнее карточек и с плавным догоном —
         // при быстрой прокрутке колесом фон не «дёргается».
+        if (App.Settings.StaticBackground) return;   // статичный фон не двигаем
+
         double target = Math.Clamp(-e.VerticalOffset * 0.010, -16, 16);
 
         CinemaShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,

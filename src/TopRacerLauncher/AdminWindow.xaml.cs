@@ -112,6 +112,8 @@ public partial class AdminWindow : Window
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
         SidePanelCheck.IsChecked = s.SidePanelVisible;
+        NoveltiesCheck.IsChecked = s.ClubNoveltiesEnabled;
+        StaticBgCheck.IsChecked = s.StaticBackground;
         FriendsModeBox.ItemsSource = new[] { "Справа", "Полосой снизу", "Скрыть" };
         FriendsModeBox.SelectedIndex = s.FriendsMode switch { "bottom" => 1, "off" => 2, _ => 0 };
 
@@ -1745,6 +1747,52 @@ public partial class AdminWindow : Window
         var room = VoiceEngine.RoomId;
         VoiceEngine.LeaveCall();
         VoiceEngine.StartCall(room);
+    }
+
+    private void Novelties_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.ClubNoveltiesEnabled = NoveltiesCheck.IsChecked == true;
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.ApplyWelcomeLayout();
+    }
+
+    private void PickNoveltyImage_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "Картинка «Новинки клуба»",
+            Filter = "Изображения (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|Все файлы (*.*)|*.*",
+        };
+
+        if (dlg.ShowDialog(this) != true) return;
+
+        App.Settings.ClubNoveltiesImagePath = dlg.FileName;
+        App.Settings.ClubNoveltiesEnabled = true;
+        NoveltiesCheck.IsChecked = true;
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.ApplyWelcomeLayout();
+    }
+
+    private void ClearNoveltyImage_Click(object sender, RoutedEventArgs e)
+    {
+        App.Settings.ClubNoveltiesImagePath = "";
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.ApplyWelcomeLayout();
+    }
+
+    private void StaticBg_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.StaticBackground = StaticBgCheck.IsChecked == true;
+        App.SaveState();
+
+        if (Owner is MainWindow main) main.ApplyBackgroundMode();
     }
 
     private void SidePanel_Changed(object sender, RoutedEventArgs e)

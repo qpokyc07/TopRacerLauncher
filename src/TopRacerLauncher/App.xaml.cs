@@ -500,10 +500,11 @@ public partial class App : Application
         var controlsArg = Arg("--shot-controls");
         var dialogArg = Arg("--shot-dialog");
         var loginArg = Arg("--shot-login");
+        var welcomeArg = Arg("--shot-welcome");
         var legalArg = Arg("--shot-legal");
         var wizardArg = Arg("--shot-wizard");
         var aboutArg = Arg("--shot-about");
-        if (mainArg == null && adminArg == null && overlayArg == null && controlsArg == null && dialogArg == null && legalArg == null && wizardArg == null && aboutArg == null && loginArg == null) return false;
+        if (mainArg == null && adminArg == null && overlayArg == null && controlsArg == null && dialogArg == null && legalArg == null && wizardArg == null && aboutArg == null && loginArg == null && welcomeArg == null) return false;
 
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -545,7 +546,9 @@ public partial class App : Application
 
         if (controlsArg != null) ControlsOverlayWindow.SuppressAutoPlace = true;
 
-        Window window = loginArg != null
+        Window window = welcomeArg != null
+            ? new MainWindow { Width = 1600, Height = 900 }
+            : loginArg != null
             ? new LoginWindow(GateMode.Login)
             : aboutArg != null
             ? new AboutWindow()
@@ -620,7 +623,8 @@ public partial class App : Application
                     var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
                     encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
 
-                    var file = loginArg != null ? Path.Combine(Path.GetTempPath(), "shot-login.png")
+                    var file = welcomeArg != null ? Path.Combine(Path.GetTempPath(), "shot-welcome.png")
+                        : loginArg != null ? Path.Combine(Path.GetTempPath(), "shot-login.png")
                         : aboutArg != null ? Path.Combine(Path.GetTempPath(), "shot-about.png")
                         : wizardArg != null ? Path.Combine(Path.GetTempPath(), "shot-wizard.png")
                         : legalArg != null ? Path.Combine(Path.GetTempPath(), "shot-legal.png")

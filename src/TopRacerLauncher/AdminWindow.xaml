@@ -691,7 +691,15 @@
                         <TextBlock Text="Что видит гость на главном экране: боковая панель с описанием игры и список друзей."
                                    Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
 
-                        <CheckBox x:Name="SidePanelCheck" Content="Показывать боковую панель (описание игры и друзья)"
+                                                <CheckBox x:Name="NoveltiesCheck" Content="Новинки клуба на приветствии (экран делится на две половины)"
+                                  Margin="0,14,0,0" Checked="Novelties_Changed" Unchecked="Novelties_Changed"/>
+                        <StackPanel Orientation="Horizontal" Margin="24,6,0,0">
+                            <Button Content="Картинка новинок…" Height="30" Padding="12,0" FontSize="11.5"
+                                    Style="{StaticResource BaseButton}" Click="PickNoveltyImage_Click"/>
+                            <Button Content="Убрать" Height="30" Padding="12,0" FontSize="11.5" Margin="8,0,0,0"
+                                    Style="{StaticResource BaseButton}" Click="ClearNoveltyImage_Click"/>
+                        </StackPanel>
+<CheckBox x:Name="SidePanelCheck" Content="Показывать боковую панель (описание игры и друзья)"
                                   Margin="0,14,0,0" Checked="SidePanel_Changed" Unchecked="SidePanel_Changed"
                                   ToolTip="Выключите — библиотека игр растянется на всю ширину окна"/>
 
@@ -843,6 +851,8 @@
                                       BorderBrush="{StaticResource BorderBrush}"
                                       SelectionChanged="Font_Changed"/>
                         </StackPanel>
+                        <CheckBox x:Name="StaticBgCheck" Content="Статичный фон: без анимации, картинка размыта"
+                                  Margin="0,16,0,0" Checked="StaticBg_Changed" Unchecked="StaticBg_Changed"/>
                         <CheckBox x:Name="SnowCheck" Content="Снег на фоне (падающие снежинки)"
                                   Margin="0,16,0,0" Checked="Snow_Changed" Unchecked="Snow_Changed"/>
                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
