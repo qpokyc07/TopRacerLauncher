@@ -190,8 +190,18 @@ public partial class App : Application
                 {
                     using var updateCts = new CancellationTokenSource(TimeSpan.FromSeconds(7));
 
-                    var updateInfo = UpdateService.CheckAsync(updateSource, updateCts.Token)
-                                                 .GetAwaiter().GetResult();
+                    // Проверку запускаем в фоновом потоке: прямой .Result на UI-потоке
+                    // даёт дедлок (продолжение ждёт этот же поток) — лаунчер не открывался.
+                    var checkTask = Task.Run(() => UpdateService.CheckAsync(updateSource, updateCts.Token));
+
+                    // Ждём не дольше 5 секунд: сеть не ответила — стартуем без проверки.
+                    UpdateInfo? updateInfo = null;
+
+                    try
+                    {
+                        if (checkTask.Wait(TimeSpan.FromSeconds(5))) updateInfo = checkTask.Result;
+                    }
+                    catch { /* таймаут или сеть — не мешаем запуску */ }
 
                     if (updateInfo != null)
                     {
