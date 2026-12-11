@@ -58,6 +58,32 @@ public partial class App : Application
         if (!smoke && !demoMode)
         {
             _instanceMutex = new Mutex(true, @"Local\TopRacerLauncher.SingleInstance", out bool createdNew);
+
+        // «Закрытый» лаунчер не должен висеть фантомным процессом: если мьютекс занят,
+        // но окна ни у одного процесса нет — снимаем зависший экземпляр и стартуем сами.
+        if (!createdNew)
+        {
+            try
+            {
+                var ghosts = System.Diagnostics.Process.GetProcesses()
+                    .Where(p => p.Id != Environment.ProcessId
+                                && p.ProcessName.Equals("TopRacerLauncher", StringComparison.OrdinalIgnoreCase)
+                                && p.MainWindowHandle == IntPtr.Zero)
+                    .ToList();
+
+                foreach (var ghost in ghosts)
+                {
+                    try { ghost.Kill(); } catch { }
+                }
+
+                if (ghosts.Count > 0)
+                {
+                    try { createdNew = _instanceMutex.WaitOne(TimeSpan.FromSeconds(2)); }
+                    catch (AbandonedMutexException) { createdNew = true; }
+                }
+            }
+            catch { /* диагностика не должна мешать запуску */ }
+        }
             if (!createdNew)
             {
                 // Важно: до чтения конфига выходить нельзя сохранять состояние —

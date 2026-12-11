@@ -44,6 +44,7 @@ public static class GameScanner
 
         report?.Invoke("Поиск Epic Games и GOG…");
         TryScanGameFolders(results, seen, "Epic", GetEpicLibraryFolders());
+        TryScanEpicManifests(results, seen);
         TryScanGameFolders(results, seen, "GOG", GetGogLibraryFolders());
 
         report?.Invoke("Поиск ярловиков (Рабочий стол, «Пуск»)…");
@@ -224,6 +225,44 @@ public static class GameScanner
     /// Сканирует ярлыки на рабочем столе (свои и общие). «Пуск» не трогаем:
     /// оттуда в библиотеку попадали панель управления, калькулятор и прочие утилиты.
     /// </summary>
+    /// <summary>
+    /// Игры Epic Games: берём список установленного из LauncherInstalled.dat и
+    /// запускаем по схеме com.epicgames.launcher://apps/&lt;App&gt;?action=launch — только так
+    /// Fortnite и другие игры Epic проходят запуск и защиту.
+    /// </summary>
+    private static void TryScanEpicManifests(List<ScanResult> results, HashSet<string> seen)
+    {
+        try
+        {
+            var programData = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+            var file = Path.Combine(programData, "Epic", "UnrealEngineLauncher", "LauncherInstalled.dat");
+
+            if (!File.Exists(file)) return;
+
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+
+            if (!document.RootElement.TryGetProperty("InstallationList", out var list)) return;
+            if (list.ValueKind != System.Text.Json.JsonValueKind.Array) return;
+
+            foreach (var item in list.EnumerateArray())
+            {
+                string appName = item.TryGetProperty("AppName", out var app) ? app.GetString() ?? "" : "";
+                if (appName.Length == 0) continue;
+
+                // Сам лаунчер и движок играми не считаем.
+                if (appName.Equals("EpicGamesLauncher", StringComparison.OrdinalIgnoreCase)) continue;
+                if (appName.Equals("UnrealEngine", StringComparison.OrdinalIgnoreCase)) continue;
+
+                string title = item.TryGetProperty("DisplayName", out var display) && display.GetString() is { Length: > 0 } value
+                    ? value
+                    : appName;
+
+                var url = "com.epicgames.launcher://apps/" + appName + "?action=launch&silent=true";
+                Add(results, seen, title, url, "Epic Games");
+            }
+        }
+        catch { /* нет манифеста или он битый — не критично */ }
+    }
     private static void TryScanShortcuts(List<ScanResult> results, HashSet<string> seen)
     {
         var folders = new List<string>();

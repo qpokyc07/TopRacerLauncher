@@ -2418,6 +2418,10 @@ public partial class MainWindow : Window
         {
             _tick.Stop();
             App.SaveState();
+
+            // ShutdownMode = OnExplicitShutdown: без явного Shutdown процесс
+            // остался бы висеть без окон («лаунчер закрыт, а Windows считает открытым»).
+            App.RequestShutdown();
             return;
         }
 

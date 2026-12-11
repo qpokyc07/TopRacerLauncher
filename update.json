@@ -1,5 +1,5 @@
 {
-  "version": "1.9.71",
-  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.71/TopRacerLauncher.exe",
-  "notes": "1.9.71 — исправлен запуск после 1.9.70, спокойный фон и проверка обновлений при старте."
+  "version": "1.9.72",
+  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.72/TopRacerLauncher.exe",
+  "notes": "1.9.72 — Fortnite через Epic и корректное закрытие лаунчера."
 }

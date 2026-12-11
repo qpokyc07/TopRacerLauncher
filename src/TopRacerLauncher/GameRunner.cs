@@ -418,6 +418,46 @@ public sealed class GameRunner : IDisposable
         return null;
     }
 
+    /// <summary>
+    /// Ссылка запуска Epic-игры по названию (Fortnite и др.): игры Epic стартуют
+    /// только через com.epicgames.launcher://…, иначе античит их не пускает.
+    /// </summary>
+    private static string? EpicLaunchUrl(string title)
+    {
+        try
+        {
+            var file = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                "Epic", "UnrealEngineLauncher", "LauncherInstalled.dat");
+
+            if (!File.Exists(file) || string.IsNullOrWhiteSpace(title)) return null;
+
+            using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(file));
+            if (!document.RootElement.TryGetProperty("InstallationList", out var list)) return null;
+            if (list.ValueKind != System.Text.Json.JsonValueKind.Array) return null;
+
+            foreach (var item in list.EnumerateArray())
+            {
+                string appName = item.TryGetProperty("AppName", out var app) ? app.GetString() ?? "" : "";
+                if (appName.Length == 0) continue;
+
+                string name = item.TryGetProperty("DisplayName", out var display) && display.GetString() is { Length: > 0 } d
+                    ? d
+                    : appName;
+
+                bool matches = name.Contains(title, StringComparison.OrdinalIgnoreCase)
+                            || appName.Contains(title, StringComparison.OrdinalIgnoreCase)
+                            || title.Contains(name, StringComparison.OrdinalIgnoreCase);
+
+                if (!matches) continue;
+
+                return "com.epicgames.launcher://apps/" + appName + "?action=launch&silent=true";
+            }
+        }
+        catch { /* манифеста нет — не критично */ }
+
+        return null;
+    }
     internal static LaunchTarget Resolve(GameItem game)
     {
         var raw = game.ExecutablePath.Trim().Trim('"');
@@ -428,6 +468,10 @@ public sealed class GameRunner : IDisposable
         var originalShortcut = string.Equals(Path.GetExtension(raw), ".lnk", StringComparison.OrdinalIgnoreCase)
             ? raw
             : null;
+
+        // Epic-игру запускаем по схеме Epic: иначе Fortnite не стартует (его не пускает античит).
+        if (EpicLaunchUrl(game.Title) is { } epicUrl)
+            return new LaunchTarget(epicUrl, "", "", IsDirect: false);
 
         // URL-схемы (steam://, goggalaxy://, …) — только shell.
         // Steam-игры надёжнее запускать через steam.exe -applaunch: URL-ассоциация
