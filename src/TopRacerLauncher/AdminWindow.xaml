@@ -675,7 +675,24 @@
                                     IsSnapToTickEnabled="True" Style="{StaticResource BaseSlider}"
                                     ValueChanged="MicGain_Changed"/>
 
-                            <TextBlock Text="Клавиша разговора (Push-to-Talk)"
+                                                    <TextBlock x:Name="OutGainLabel" Text="Громкость собеседников: 100%"
+                                   Style="{StaticResource SecondaryText}" Margin="0,14,0,4"/>
+                        <Slider x:Name="OutGainSlider" Minimum="0" Maximum="200" TickFrequency="10"
+                                IsSnapToTickEnabled="True" Style="{StaticResource BaseSlider}"
+                                ValueChanged="OutGain_Changed"/>
+
+                        <TextBlock Text="Окно звонка (кто говорит) — положение"
+                                   Style="{StaticResource SecondaryText}" Margin="0,14,0,6"/>
+                        <ComboBox x:Name="CallOverlayPositionBox" Width="240" HorizontalAlignment="Left"
+                                  Style="{StaticResource DarkComboBox}"
+                                  SelectionChanged="CallOverlayPosition_Changed"/>
+
+                        <TextBlock Text="Размер оверлея звонка" Style="{StaticResource SecondaryText}"
+                                   Margin="0,12,0,6"/>
+                        <ComboBox x:Name="CallOverlayScaleBox" Width="240" HorizontalAlignment="Left"
+                                  Style="{StaticResource DarkComboBox}"
+                                  SelectionChanged="CallOverlayScale_Changed"/>
+<TextBlock Text="Клавиша разговора (Push-to-Talk)"
                                        Style="{StaticResource SecondaryText}" Margin="0,14,0,6"/>
                             <Button x:Name="PttKeyButton" Content="Клавиша: V" Height="36"
                                     HorizontalAlignment="Left" Padding="16,0" FontSize="12.5"

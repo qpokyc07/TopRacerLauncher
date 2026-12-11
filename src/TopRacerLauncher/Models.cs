@@ -189,6 +189,15 @@ public sealed class Settings
     /// <summary>Оверлей звонка поверх игры (кто говорит).</summary>
     public bool VoiceOverlay { get; set; } = true;
 
+    /// <summary>Громкость собеседников в процентах (0–200).</summary>
+    public int VoiceOutputGain { get; set; } = 100;
+
+    /// <summary>Размер оверлея звонка: 80 / 100 / 120 процентов.</summary>
+    public int VoiceOverlayScale { get; set; } = 100;
+
+    /// <summary>Положение оверлея звонка: topleft или bottomleft.</summary>
+    public string VoiceOverlayPosition { get; set; } = "topleft";
+
     /// <summary>Сам добавлять новые игры из Steam в библиотеку (фоновый watcher appmanifest).</summary>
     public bool AutoAddSteamGames { get; set; } = true;
 

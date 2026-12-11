@@ -70,8 +70,16 @@ public partial class VoiceOverlayWindow : Window
 
     private void PlaceInCorner()
     {
-        Left = 20;
-        Top = SystemParameters.WorkArea.Top + 20;
+        // Положение и размер оверлея звонка из админки.
+        bool bottom = string.Equals(App.Settings.VoiceOverlayPosition, "bottomleft", StringComparison.OrdinalIgnoreCase);
+        var work = SystemParameters.WorkArea;
+
+        UpdateLayout();
+        Left = work.Left + 20;
+        Top = bottom ? work.Bottom - Height - 20 : work.Top + 20;
+
+        double scale = Math.Clamp(App.Settings.VoiceOverlayScale, 70, 140) / 100.0;
+        LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
     }
 
     /// <summary>Обновляет список участников и подсветку говорящего.</summary>

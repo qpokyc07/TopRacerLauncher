@@ -288,7 +288,7 @@ public static class VoiceEngine
                 var sender = new Guid(data.AsSpan(16, 16));
                 if (sender == LanPresence.SelfGuid) continue;
 
-                int volume = GetPeerVolume(sender);
+                int volume = GetPeerVolume(sender) * Math.Clamp(App.Settings.VoiceOutputGain, 0, 200) / 100;
                 if (volume <= 0) continue;
 
                 ApplyGain(data, HeaderSize, data.Length - HeaderSize, volume / 100.0);

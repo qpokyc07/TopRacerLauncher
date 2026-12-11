@@ -113,6 +113,15 @@ public partial class AdminWindow : Window
 
         SidePanelCheck.IsChecked = s.SidePanelVisible;
         NoveltiesCheck.IsChecked = s.ClubNoveltiesEnabled;
+
+        OutGainSlider.Value = s.VoiceOutputGain;
+        OutGainLabel.Text = "Громкость собеседников: " + s.VoiceOutputGain + "%";
+
+        CallOverlayPositionBox.ItemsSource = new[] { "Слева сверху", "Слева снизу" };
+        CallOverlayPositionBox.SelectedIndex = s.VoiceOverlayPosition == "bottomleft" ? 1 : 0;
+
+        CallOverlayScaleBox.ItemsSource = new[] { "Маленький", "Обычный", "Большой" };
+        CallOverlayScaleBox.SelectedIndex = s.VoiceOverlayScale switch { 80 => 0, 120 => 2, _ => 1 };
         StaticBgCheck.IsChecked = s.StaticBackground;
         FriendsModeBox.ItemsSource = new[] { "Справа", "Полосой снизу", "Скрыть" };
         FriendsModeBox.SelectedIndex = s.FriendsMode switch { "bottom" => 1, "off" => 2, _ => 0 };
@@ -1846,6 +1855,38 @@ public partial class AdminWindow : Window
         App.SaveState();
 
         if (Owner is MainWindow main) main.ApplyHomeLayout();
+    }
+
+    private void OutGain_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!_loaded) return;
+
+        int value = (int)Math.Round(OutGainSlider.Value);
+        App.Settings.VoiceOutputGain = value;
+        OutGainLabel.Text = "Громкость собеседников: " + value + "%";
+        App.SaveState();
+    }
+
+    private void CallOverlayPosition_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded || CallOverlayPositionBox.SelectedIndex < 0) return;
+
+        App.Settings.VoiceOverlayPosition = CallOverlayPositionBox.SelectedIndex == 1 ? "bottomleft" : "topleft";
+        App.SaveState();
+    }
+
+    private void CallOverlayScale_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_loaded || CallOverlayScaleBox.SelectedIndex < 0) return;
+
+        App.Settings.VoiceOverlayScale = CallOverlayScaleBox.SelectedIndex switch
+        {
+            0 => 80,
+            2 => 120,
+            _ => 100,
+        };
+
+        App.SaveState();
     }
 
     private void Snow_Changed(object sender, RoutedEventArgs e)
