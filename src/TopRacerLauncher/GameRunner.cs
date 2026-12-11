@@ -131,6 +131,13 @@ public sealed class GameRunner : IDisposable
                 proc = StartViaShell(target);
                 direct = false;
             }
+            catch (Exception) when (target.Shortcut != null)
+            {
+                // Прямой запуск не удался — открываем ярлык так же, как двойным кликом
+                // (Epic и магазины проверяют лицензию именно по ярлыку).
+                proc = StartViaShell(new LaunchTarget(target.Shortcut, "", target.WorkDir, IsDirect: false));
+                direct = false;
+            }
 
             if (direct)
             {
@@ -337,7 +344,8 @@ public sealed class GameRunner : IDisposable
     /// <param name="WorkDir">Рабочая папка.</param>
     /// <param name="IsDirect">Прямой запуск exe (можно привязать к Job Object).</param>
     /// <param name="GameExe">exe самой игры — по нему завершаем сессию, даже если стартовали через Steam.</param>
-    internal readonly record struct LaunchTarget(string Path, string Args, string WorkDir, bool IsDirect, string? GameExe = null);
+    internal readonly record struct LaunchTarget(string Path, string Args, string WorkDir, bool IsDirect,
+        string? GameExe = null, string? Shortcut = null);
 
     /// <summary>
     /// Steam-игру нельзя запускать напрямую: без Steam-контекста VAC считает файлы «без подписи»
@@ -416,6 +424,11 @@ public sealed class GameRunner : IDisposable
         string args = game.Arguments?.Trim() ?? "";
         string workDir = "";
 
+        // Ярлык запоминаем: если прямой запуск не удастся, откроем его как двойным кликом.
+        var originalShortcut = string.Equals(Path.GetExtension(raw), ".lnk", StringComparison.OrdinalIgnoreCase)
+            ? raw
+            : null;
+
         // URL-схемы (steam://, goggalaxy://, …) — только shell.
         // Steam-игры надёжнее запускать через steam.exe -applaunch: URL-ассоциация
         // иногда приводит к проверкам сертификатов и отказу запуска.
@@ -479,7 +492,7 @@ public sealed class GameRunner : IDisposable
                     Path.GetDirectoryName(steamExe) ?? "", IsDirect: false, GameExe: raw);
             }
 
-            return new LaunchTarget(raw, args, workDir, IsDirect: true, GameExe: raw);
+            return new LaunchTarget(raw, args, workDir, IsDirect: true, GameExe: raw, Shortcut: originalShortcut);
         }
 
         if (string.IsNullOrEmpty(workDir) && Path.IsPathRooted(raw))

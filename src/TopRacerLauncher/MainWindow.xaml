@@ -1125,8 +1125,8 @@
                             ToolTip="Ввести код на дополнительные минуты"/>
                     <TextBlock VerticalAlignment="Center" FontSize="11.5"
                                Foreground="{StaticResource TextSecondaryBrush}">
-                        По всем вопросам —
-                        <Hyperlink Click="Support_Click" Style="{StaticResource SupportLink}">@qpokycnow</Hyperlink>
+                        По всем вопросам обращаться в TG — 
+                        <Run Text="@Qpokycnow" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     </TextBlock>
 
                     <!-- Версия приложения -->

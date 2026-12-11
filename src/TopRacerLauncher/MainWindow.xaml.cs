@@ -726,6 +726,9 @@ public partial class MainWindow : Window
 
             App.Runner.Start(game);
 
+            // Окно лаунчера сразу сворачивается: игра открывается чисто, без «панели поверх».
+            if (WindowState != WindowState.Minimized) WindowState = WindowState.Minimized;
+
             // Roblox: довести окно до полного экрана, иначе оно открывается свёрнутым.
             if (IsRobloxGame(game)) _ = BringRobloxToScreenAsync();
         }
@@ -1006,7 +1009,18 @@ public partial class MainWindow : Window
             : null;
 
         // Лёгкий параллакс кинематографичного фона: он «плывёт» медленнее карточек.
-        CinemaShift.Y = Math.Clamp(-e.VerticalOffset * 0.032, -36, 36);
+        // Параллакс фона: медленнее карточек и с плавным догоном —
+        // при быстрой прокрутке колесом фон не «дёргается».
+        double target = Math.Clamp(-e.VerticalOffset * 0.010, -16, 16);
+
+        CinemaShift.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+            new System.Windows.Media.Animation.DoubleAnimation(target, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = new System.Windows.Media.Animation.CubicEase
+                {
+                    EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut,
+                },
+            });
     }
 
     // ---------- Экран приветствия и завершение сессии ----------
@@ -1231,6 +1245,8 @@ public partial class MainWindow : Window
     }
     private void OpenBrowser_Click(object sender, RoutedEventArgs e)
     {
+        // Браузер — только с паролем администратора: гостю он не положен.
+        if (!RequireAdmin()) return;
 
         try
         {

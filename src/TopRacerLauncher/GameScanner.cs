@@ -235,6 +235,10 @@ public static class GameScanner
         if (!string.Equals(desktop, publicDesktop, StringComparison.OrdinalIgnoreCase))
             folders.Add(publicDesktop);
 
+        // Ярлыки из меню «Пуск»: там Epic, GOG и Steam кладут ссылки на игры.
+        folders.Add(Environment.GetFolderPath(Environment.SpecialFolder.Programs));
+        folders.Add(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms));
+
         object? shell = null;
         try
         {
@@ -286,7 +290,9 @@ public static class GameScanner
                         // Утилиты Windows и наши собственные ярлыки играми не считаем.
                         if (IsSystemUtility(target)) continue;
 
-                        Add(results, seen, title, target, "Ярлык", shortcutArgs);
+                        // Храним сам ярлык: так Epic и магазинные игры запускаются ровно так же,
+                        // как двойным кликом по нему на рабочем столе.
+                        Add(results, seen, title, file, "Ярлык", "");
                     }
                     catch { /* битый ярлык — пропускаем */ }
                 }
