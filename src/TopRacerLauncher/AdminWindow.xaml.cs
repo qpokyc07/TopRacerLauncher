@@ -158,6 +158,7 @@ public partial class AdminWindow : Window
         RefreshUsage();
 
         BuildAdminTabs();
+        StyleCardsMinimal(AdminScroll);
         HighlightTabs(StatsTabs, "history");
         HighlightTabs(ClubTabs, "promo");
 
@@ -1398,7 +1399,7 @@ public partial class AdminWindow : Window
 
     // ---------- Вкладки админ-меню ----------
 
-    private readonly Dictionary<string, UIElement> _adminPages = new();
+    private readonly Dictionary<string, List<UIElement>> _adminPages = new();
 
     /// <summary>Вкладки разделов: заголовок + короткое пояснение, как в браузере.</summary>
     private void BuildAdminTabs()
@@ -1406,17 +1407,17 @@ public partial class AdminWindow : Window
         AdminTabs.Children.Clear();
         _adminPages.Clear();
 
-        var tabs = new (string Key, string Title, string Hint, UIElement Page)[]
+        var tabs = new (string Key, string Title, string Hint, UIElement[] Pages)[]
         {
-            ("session", "Таймер и игры", "сессия, минуты, библиотека", PageSession),
-            ("stats",   "Статистика",    "история и часы по играм",       PageStats),
-            ("club",    "Клуб",          "промокоды, посты, афиша",              PageClub),
-            ("home",    "Экран",         "боковая панель и друзья",            PageHome),
-            ("comm",    "Связь",         "микрофон, звонки, оверлей",            PageComm),
-            ("system",  "Система",       "пароль, оформление, обновления", PageSystem),
+            ("session", "Таймер и статистика", "сессия, минуты, история", new UIElement[] { PageSession, PageStats }),
+            ("games",   "Игры",                "библиотека, сканы, ярлыки", new UIElement[] { PageGames }),
+            ("club",    "Клуб и анонсы",       "промокоды, посты, афиша", new UIElement[] { PageClub }),
+            ("home",    "Экран",               "оформление, фон, друзья", new UIElement[] { PageHome }),
+            ("comm",    "Связь",               "микрофон, звонки, оверлей", new UIElement[] { PageComm }),
+            ("system",  "Система",             "пароль, обновления", new UIElement[] { PageSystem }),
         };
 
-        foreach (var (key, title, hint, page) in tabs)
+        foreach (var (key, title, hint, pages) in tabs)
         {
             var content = new StackPanel();
             content.Children.Add(new TextBlock
@@ -1449,10 +1450,33 @@ public partial class AdminWindow : Window
             button.Click += AdminTab_Click;
 
             AdminTabs.Children.Add(button);
-            _adminPages[key] = page;
+            _adminPages[key] = pages.ToList();
         }
 
         SelectAdminTab("session");
+    }
+
+    /// <summary>Вид «Минимал»: карточки с углами 8 и плотными отступами.</summary>
+    private void StyleCardsMinimal(DependencyObject parent)
+    {
+        try
+        {
+            var cardStyle = FindResource("PanelCard") as Style;
+
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+
+                if (child is Border border && cardStyle != null && ReferenceEquals(border.Style, cardStyle))
+                {
+                    border.CornerRadius = new CornerRadius(8);
+                    border.Margin = new Thickness(0, 0, 0, 10);
+                }
+
+                StyleCardsMinimal(child);
+            }
+        }
+        catch { }
     }
 
     private void AdminTab_Click(object sender, RoutedEventArgs e)
@@ -1464,8 +1488,9 @@ public partial class AdminWindow : Window
     {
         if (_adminPages.Count == 0) return;
 
-        foreach (var (pageKey, page) in _adminPages)
-            page.Visibility = pageKey == key ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var (pageKey, pages) in _adminPages)
+            foreach (var page in pages)
+                page.Visibility = pageKey == key ? Visibility.Visible : Visibility.Collapsed;
 
         var accent = FindResource("AccentBrush") as Brush ?? Brushes.SteelBlue;
         var card = FindResource("BgCardBrush") as Brush ?? Brushes.DimGray;
@@ -1477,13 +1502,16 @@ public partial class AdminWindow : Window
             if (child is not Button button || button.Tag is not string tag) continue;
 
             bool active = tag == key;
-            button.Background = active ? accent : card;
+
+            // Вид «Минимал»: без заливки — акцентная линия снизу и цветной текст.
+            button.Background = Brushes.Transparent;
             button.BorderBrush = active ? accent : (FindResource("BorderBrush") as Brush ?? Brushes.Gray);
+            button.BorderThickness = active ? new Thickness(0, 0, 0, 2) : new Thickness(0, 0, 0, 1);
 
             if (button.Content is StackPanel content && content.Children.Count >= 2)
             {
                 if (content.Children[0] is TextBlock title)
-                    title.Foreground = active ? Brushes.White : (FindResource("TextBrush") as Brush ?? Brushes.White);
+                    title.Foreground = active ? accent : (FindResource("TextBrush") as Brush ?? Brushes.White);
                 if (content.Children[1] is TextBlock hint)
                     hint.Foreground = active ? activeHint : secondary;
             }

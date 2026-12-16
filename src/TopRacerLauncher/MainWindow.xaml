@@ -338,13 +338,17 @@
 
 
                     <!-- Завершить сессию (для клуба) -->
+                                        <Button Content="Промокод" Height="30" Padding="14,0" FontSize="12" Margin="0,0,10,0"
+                            Style="{StaticResource BaseButton}" Click="PromoCode_Click"
+                            WindowChrome.IsHitTestVisibleInChrome="True"
+                            ToolTip="Ввести код на дополнительные минуты"/>
                     <Button x:Name="EndSessionButton" Content="Завершить" Height="30" Padding="14,0"
                             FontSize="12" Margin="0,0,10,0" Style="{StaticResource BaseButton}"
                             WindowChrome.IsHitTestVisibleInChrome="True" Click="EndSession_Click"
                             ToolTip="Завершить сессию и вернуть экран приветствия"/>
 
                     <!-- Кнопки окна: свернуть / развернуть / закрыть — единый стиль -->
-                    <Button Style="{StaticResource CaptionButton}"
+                    <Button x:Name="MinimizeButton" Style="{StaticResource CaptionButton}"
                             Click="Minimize_Click" WindowChrome.IsHitTestVisibleInChrome="True"
                             ToolTip="Свернуть">
                         <Path Data="M 0,0 L 10,0" Stroke="{StaticResource TextBrush}" StrokeThickness="1.4"
@@ -1119,13 +1123,9 @@
                             FontWeight="SemiBold" Margin="0,0,8,0"
                             Style="{StaticResource BaseButton}" Click="Friends_Click"
                             ToolTip="Кто в сети: написать или позвонить"/>
-                    <Button Content="Промокод" Height="30" Padding="14,0" FontSize="11.5"
-                            FontWeight="SemiBold" Margin="0,0,8,0"
-                            Style="{StaticResource BaseButton}" Click="PromoCode_Click"
-                            ToolTip="Ввести код на дополнительные минуты"/>
                     <TextBlock VerticalAlignment="Center" FontSize="11.5"
                                Foreground="{StaticResource TextSecondaryBrush}">
-                        По всем вопросам обращаться в TG — 
+                        Вопросы — TG: 
                         <Run Text="@Qpokycnow" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
                     </TextBlock>
 

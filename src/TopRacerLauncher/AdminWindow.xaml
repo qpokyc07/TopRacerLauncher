@@ -44,13 +44,13 @@
         <!-- Слева — разделы, справа — настройки -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="248"/>
+                <ColumnDefinition Width="204"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Background="{DynamicResource BgPanelBrush}"
                     BorderBrush="{StaticResource GlassBorderBrush}" BorderThickness="0,0,1,0"
-                    Padding="14,16,14,16">
+                    Padding="8,10,8,10">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="AdminTabs"/>
                 </ScrollViewer>
@@ -100,6 +100,9 @@
                                 Padding="20,0" Style="{StaticResource PrimaryButton}" Click="ApplyTime_Click"/>
                     </StackPanel>
                 </Border>
+
+                </StackPanel>
+                <StackPanel x:Name="PageGames" Visibility="Collapsed">
                 <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
                     <StackPanel>
                         <Grid>
@@ -155,21 +158,18 @@
                             </ListBox>
                         </Border>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                            <Button Content="Найти игры (скан)" Height="40" Padding="16,0"
+                        <WrapPanel Margin="0,14,0,0">
+                            <Button Content="Найти игры (скан)" Height="36" Padding="14,0"
                                     Style="{StaticResource PrimaryButton}" Click="ScanGames_Click"/>
-                            <Button Content="Добавить вручную" Height="40" Padding="16,0" Margin="10,0,0,0"
+                            <Button Content="Добавить вручную" Height="36" Padding="14,0" Margin="10,0,0,8"
                                     Style="{StaticResource BaseButton}" Click="AddGame_Click"/>
-                            <Button Content="Удалить все ярлыки" Height="40" Padding="16,0" Margin="10,0,0,0"
+                            <Button Content="Удалить все ярлыки" Height="36" Padding="14,0" Margin="10,0,0,8"
                                     Style="{StaticResource BaseButton}" Click="ClearAllGames_Click"
                                     ToolTip="Очистить библиотеку: убрать все добавленные игры и ярлыки"/>
-                            <Button Content="Обложки для всех" Height="40" Padding="16,0" Margin="10,0,0,0"
+                            <Button Content="Обложки для всех" Height="36" Padding="14,0" Margin="10,0,0,8"
                                     Style="{StaticResource BaseButton}" Click="FetchAllCovers_Click"
                                     ToolTip="Найти обложки и фоны в Steam для игр без картинок"/>
-                            <Button Content="Метаданные всем" Height="40" Padding="16,0" Margin="10,0,0,0"
-                                    Style="{StaticResource BaseButton}" Click="FetchAllMetadata_Click"
-                                    ToolTip="Заново загрузить описание и жанры на русском для всех игр"/>
-                        </StackPanel>
+                        </WrapPanel>
 
                         <CheckBox x:Name="AutoAddSteamCheck"
                                   Content="Сам добавлять новые игры из Steam (обложка подтянется)"
@@ -201,25 +201,22 @@
                                     ToolTip="Вернуть поиск обложек на Яндекс.Картинки"/>
                         </WrapPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <Button Content="Обложка…" Height="40" Padding="14,0"
+                        <WrapPanel Margin="0,8,0,0">
+                            <Button Content="Обложка…" Height="36" Padding="14,0" Margin="0,0,10,8"
                                     Style="{StaticResource BaseButton}" Click="ChangeCover_Click"/>
-                            <Button Content="Задний фон…" Height="40" Padding="14,0" Margin="10,0,0,0"
+                            <Button Content="Задний фон…" Height="36" Padding="14,0" Margin="0,0,10,8"
                                     Style="{StaticResource BaseButton}" Click="ChangeBackground_Click"/>
-                            <Button Content="Метаданные" Height="40" Padding="14,0" Margin="10,0,0,0"
-                                    Style="{StaticResource BaseButton}" Click="FetchMetadata_Click"
-                                    ToolTip="Описание, разработчик, жанры и год выхода из Steam"/>
-                            <Button Content="Удалить" Height="40" Padding="14,0" Margin="10,0,0,0"
+                            <Button Content="Удалить" Height="36" Padding="14,0" Margin="0,0,10,8"
                                     Style="{StaticResource DangerButton}" Click="RemoveGame_Click"/>
                             <TextBlock x:Name="ArtStatusLabel" Text="" FontSize="12.5"
                                        Foreground="{StaticResource TextSecondaryBrush}"
                                        VerticalAlignment="Center" Margin="14,0,0,0"
                                        TextTrimming="CharacterEllipsis" MaxWidth="420"/>
-                        </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
                 </Border>
-
                 </StackPanel>
+
 
                 <StackPanel x:Name="PageStats" Visibility="Collapsed">
 
@@ -731,6 +728,139 @@
                                    Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Border>
+                <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Оформление" Style="{StaticResource H1Text}"/>
+                        <TextBlock Text="Цвета акцентов и фонов лаунчера применяются сразу."
+                                   Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                                <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Content="&#x2039;" Width="30" Height="38" Padding="0" FontSize="16"
+                                    VerticalAlignment="Center" Style="{StaticResource BaseButton}"
+                                    Click="ThemesLeft_Click" ToolTip="Предыдущие темы"/>
+                            <ScrollViewer x:Name="ThemeScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Disabled" Margin="8,0">
+                                <StackPanel x:Name="ThemeButtonsPanel" Orientation="Horizontal"/>
+                            </ScrollViewer>
+                            <Button Grid.Column="2" Content="&#x203A;" Width="30" Height="38" Padding="0" FontSize="16"
+                                    VerticalAlignment="Center" Style="{StaticResource BaseButton}"
+                                    Click="ThemesRight_Click" ToolTip="Следующие темы"/>
+                        </Grid>
+                        <TextBlock Text="Свой фон" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,0"/>
+                        <TextBlock Text="Верх и низ окна можно покрасить по-своему — между ними будет плавный переход."
+                                   Style="{StaticResource SecondaryText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+                        <WrapPanel Margin="0,10,0,0">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                                <TextBlock Text="Верх" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="BgTopBox" Width="104" Style="{StaticResource BaseTextBox}"
+                                         FontSize="12.5" TextChanged="BgColor_Changed"
+                                         ToolTip="Цвет верхней части окна, например #14141A"/>
+                                <Border x:Name="BgTopSwatch" Width="24" Height="24" CornerRadius="6"
+                                        Margin="8,0,0,0" BorderBrush="#33FFFFFF" BorderThickness="1"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+                                <TextBlock Text="Низ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox x:Name="BgBottomBox" Width="104" Style="{StaticResource BaseTextBox}"
+                                         FontSize="12.5" TextChanged="BgColor_Changed"
+                                         ToolTip="Цвет нижней части окна, например #2B1030"/>
+                                <Border x:Name="BgBottomSwatch" Width="24" Height="24" CornerRadius="6"
+                                        Margin="8,0,0,0" BorderBrush="#33FFFFFF" BorderThickness="1"/>
+                            </StackPanel>
+
+                            <Button Content="Сбросить фон" Height="32" Padding="14,0" FontSize="12"
+                                    Margin="0,0,0,8" Style="{StaticResource DangerButton}" Click="BgReset_Click"/>
+                        </WrapPanel>
+
+                        
+                        <TextBlock x:Name="ThemeNameText" Text="" FontSize="12.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
+
+                                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <TextBlock Text="Шрифт интерфейса" FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="FontBox" Width="200"
+                                      Style="{StaticResource DarkComboBox}"
+                                      SelectionChanged="Font_Changed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="StaticBgCheck" Content="Статичный фон: без анимации, картинка размыта"
+                                  Margin="0,16,0,0" Checked="StaticBg_Changed" Unchecked="StaticBg_Changed"/>
+                        <CheckBox x:Name="SnowCheck" Content="Снег на фоне (падающие снежинки)"
+                                  Margin="0,16,0,0" Checked="Snow_Changed" Unchecked="Snow_Changed"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                            <TextBlock Text="Плотность" FontSize="12"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox x:Name="SnowDensityBox" Width="160" Style="{StaticResource DarkComboBox}"
+                                      SelectionChanged="SnowDensity_Changed"/>
+                        </StackPanel>
+<CheckBox x:Name="TransparentPanelsCheck" Content="Полупрозрачные панели «Друзья» и «Описание»"
+                                  Margin="0,12,0,0" Checked="Panels_Changed" Unchecked="Panels_Changed"/>
+                        <CheckBox x:Name="AccentTitlesCheck" Content="Названия игр цветом акцента"
+                                  Margin="0,8,0,0" Checked="Titles_Changed" Unchecked="Titles_Changed"/>
+                        <CheckBox x:Name="PcSpecsCheck" Content="Блок «Характеристики ПК» на главном экране"
+                                  Margin="0,8,0,0" Checked="PcSpecs_Changed" Unchecked="PcSpecs_Changed"
+                                  ToolTip="Снимите галочку, чтобы скрыть характеристики компьютера от гостей"/>
+
+                        <!-- Пропорции карточек -->
+                        <TextBlock Text="Пропорции карточек" Style="{StaticResource H2Text}" Margin="0,10,0,8"/>
+                        <WrapPanel x:Name="AspectPanel" Margin="0,0,0,4"/>
+
+                        <!-- Размер карточек: ползунок в шапке виден только админу -->
+                        <TextBlock Text="Размер карточек" Style="{StaticResource H2Text}" Margin="0,12,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="CardWidthSlider" Minimum="100" Maximum="380"
+                                    VerticalAlignment="Center" Style="{StaticResource BaseSlider}"
+                                    ValueChanged="CardWidth_Changed"
+                                    PreviewMouseLeftButtonUp="CardWidth_Commit"
+                                    PreviewKeyUp="CardWidth_Commit"/>
+                            <TextBlock x:Name="CardWidthLabel" Grid.Column="1" Text="178" FontSize="12.5"
+                                       FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
+                                       VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="34"/>
+                        </Grid>
+
+                        <!-- Фон всего приложения -->
+                        <TextBlock Text="Фон приложения" Style="{StaticResource H2Text}" Margin="0,10,0,8"/>
+                        <TextBlock Text="Картинка позади библиотеки игр. Подойдёт любое изображение."
+                                   Style="{StaticResource SecondaryText}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="160" Height="90" CornerRadius="5" Background="#141419"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    ClipToBounds="True">
+                                <Grid>
+                                    <TextBlock x:Name="BgPreviewHint" Text="Фон не задан"
+                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image x:Name="BgPreviewImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                                <Button Content="Выбрать файл…" Height="32" Padding="14,0" FontSize="12.5"
+                                        HorizontalAlignment="Left" Style="{StaticResource BaseButton}"
+                                        Click="BrowseAppBackground_Click"/>
+                                <Button Content="Найти в интернете…" Height="32" Padding="14,0" FontSize="12.5"
+                                        Margin="0,8,0,0" HorizontalAlignment="Left" Style="{StaticResource BaseButton}"
+                                        Click="SearchAppBackground_Click"/>
+                                <Button Content="Убрать фон" Height="32" Padding="14,0" FontSize="12.5"
+                                        Margin="0,8,0,0" HorizontalAlignment="Left" Style="{StaticResource DangerButton}"
+                                        Click="ClearAppBackground_Click"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
 
             </StackPanel>
 <StackPanel x:Name="PageSystem" Visibility="Collapsed">
@@ -805,141 +935,6 @@
                                     Style="{StaticResource DangerButton}" Click="KillGame_Click"/>
                         </StackPanel>
                     </Border>
-                <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Оформление" Style="{StaticResource H1Text}"/>
-                        <TextBlock Text="Цвета акцентов и фонов лаунчера применяются сразу."
-                                   Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
-                                                <Grid Margin="0,14,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Button Grid.Column="0" Content="&#x2039;" Width="30" Height="38" Padding="0" FontSize="16"
-                                    VerticalAlignment="Center" Style="{StaticResource BaseButton}"
-                                    Click="ThemesLeft_Click" ToolTip="Предыдущие темы"/>
-                            <ScrollViewer x:Name="ThemeScroll" Grid.Column="1" HorizontalScrollBarVisibility="Hidden"
-                                          VerticalScrollBarVisibility="Disabled" Margin="8,0">
-                                <StackPanel x:Name="ThemeButtonsPanel" Orientation="Horizontal"/>
-                            </ScrollViewer>
-                            <Button Grid.Column="2" Content="&#x203A;" Width="30" Height="38" Padding="0" FontSize="16"
-                                    VerticalAlignment="Center" Style="{StaticResource BaseButton}"
-                                    Click="ThemesRight_Click" ToolTip="Следующие темы"/>
-                        </Grid>
-                        <TextBlock Text="Свой фон" FontSize="12.5" FontWeight="SemiBold" Margin="0,18,0,0"/>
-                        <TextBlock Text="Верх и низ окна можно покрасить по-своему — между ними будет плавный переход."
-                                   Style="{StaticResource SecondaryText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
-
-                        <WrapPanel Margin="0,10,0,0">
-                            <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
-                                <TextBlock Text="Верх" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
-                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox x:Name="BgTopBox" Width="104" Style="{StaticResource BaseTextBox}"
-                                         FontSize="12.5" TextChanged="BgColor_Changed"
-                                         ToolTip="Цвет верхней части окна, например #14141A"/>
-                                <Border x:Name="BgTopSwatch" Width="24" Height="24" CornerRadius="6"
-                                        Margin="8,0,0,0" BorderBrush="#33FFFFFF" BorderThickness="1"/>
-                            </StackPanel>
-
-                            <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
-                                <TextBlock Text="Низ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
-                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox x:Name="BgBottomBox" Width="104" Style="{StaticResource BaseTextBox}"
-                                         FontSize="12.5" TextChanged="BgColor_Changed"
-                                         ToolTip="Цвет нижней части окна, например #2B1030"/>
-                                <Border x:Name="BgBottomSwatch" Width="24" Height="24" CornerRadius="6"
-                                        Margin="8,0,0,0" BorderBrush="#33FFFFFF" BorderThickness="1"/>
-                            </StackPanel>
-
-                            <Button Content="Сбросить фон" Height="32" Padding="14,0" FontSize="12"
-                                    Margin="0,0,0,8" Style="{StaticResource DangerButton}" Click="BgReset_Click"/>
-                        </WrapPanel>
-
-                        
-                        <TextBlock x:Name="ThemeNameText" Text="" FontSize="12.5" FontWeight="SemiBold"
-                                   Foreground="{DynamicResource AccentBrush}" Margin="0,8,0,0"/>
-
-                                                <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                            <TextBlock Text="Шрифт интерфейса" FontSize="12"
-                                       Foreground="{StaticResource TextSecondaryBrush}"
-                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="FontBox" Width="200" Height="32" FontSize="12.5"
-                                      Background="{DynamicResource BgCardBrush}"
-                                      Foreground="{StaticResource TextBrush}"
-                                      BorderBrush="{StaticResource BorderBrush}"
-                                      SelectionChanged="Font_Changed"/>
-                        </StackPanel>
-                        <CheckBox x:Name="StaticBgCheck" Content="Статичный фон: без анимации, картинка размыта"
-                                  Margin="0,16,0,0" Checked="StaticBg_Changed" Unchecked="StaticBg_Changed"/>
-                        <CheckBox x:Name="SnowCheck" Content="Снег на фоне (падающие снежинки)"
-                                  Margin="0,16,0,0" Checked="Snow_Changed" Unchecked="Snow_Changed"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                            <TextBlock Text="Плотность" FontSize="12"
-                                       Foreground="{StaticResource TextSecondaryBrush}"
-                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox x:Name="SnowDensityBox" Width="160" Style="{StaticResource DarkComboBox}"
-                                      SelectionChanged="SnowDensity_Changed"/>
-                        </StackPanel>
-<CheckBox x:Name="TransparentPanelsCheck" Content="Полупрозрачные панели «Друзья» и «Описание»"
-                                  Margin="0,12,0,0" Checked="Panels_Changed" Unchecked="Panels_Changed"/>
-                        <CheckBox x:Name="AccentTitlesCheck" Content="Названия игр цветом акцента"
-                                  Margin="0,8,0,0" Checked="Titles_Changed" Unchecked="Titles_Changed"/>
-                        <CheckBox x:Name="PcSpecsCheck" Content="Блок «Характеристики ПК» на главном экране"
-                                  Margin="0,8,0,0" Checked="PcSpecs_Changed" Unchecked="PcSpecs_Changed"
-                                  ToolTip="Снимите галочку, чтобы скрыть характеристики компьютера от гостей"/>
-
-                        <!-- Пропорции карточек -->
-                        <TextBlock Text="Пропорции карточек" Style="{StaticResource H2Text}" Margin="0,10,0,8"/>
-                        <WrapPanel x:Name="AspectPanel" Margin="0,0,0,4"/>
-
-                        <!-- Размер карточек: ползунок в шапке виден только админу -->
-                        <TextBlock Text="Размер карточек" Style="{StaticResource H2Text}" Margin="0,12,0,6"/>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Slider x:Name="CardWidthSlider" Minimum="100" Maximum="380"
-                                    VerticalAlignment="Center" Style="{StaticResource BaseSlider}"
-                                    ValueChanged="CardWidth_Changed"
-                                    PreviewMouseLeftButtonUp="CardWidth_Commit"
-                                    PreviewKeyUp="CardWidth_Commit"/>
-                            <TextBlock x:Name="CardWidthLabel" Grid.Column="1" Text="178" FontSize="12.5"
-                                       FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"
-                                       VerticalAlignment="Center" Margin="12,0,0,0" MinWidth="34"/>
-                        </Grid>
-
-                        <!-- Фон всего приложения -->
-                        <TextBlock Text="Фон приложения" Style="{StaticResource H2Text}" Margin="0,10,0,8"/>
-                        <TextBlock Text="Картинка позади библиотеки игр. Подойдёт любое изображение."
-                                   Style="{StaticResource SecondaryText}" Margin="0,0,0,10" TextWrapping="Wrap"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Width="160" Height="90" CornerRadius="5" Background="#141419"
-                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
-                                    ClipToBounds="True">
-                                <Grid>
-                                    <TextBlock x:Name="BgPreviewHint" Text="Фон не задан"
-                                               FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    <Image x:Name="BgPreviewImage" Stretch="UniformToFill" Visibility="Collapsed"/>
-                                </Grid>
-                            </Border>
-                            <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                                <Button Content="Выбрать файл…" Height="32" Padding="14,0" FontSize="12.5"
-                                        HorizontalAlignment="Left" Style="{StaticResource BaseButton}"
-                                        Click="BrowseAppBackground_Click"/>
-                                <Button Content="Найти в интернете…" Height="32" Padding="14,0" FontSize="12.5"
-                                        Margin="0,8,0,0" HorizontalAlignment="Left" Style="{StaticResource BaseButton}"
-                                        Click="SearchAppBackground_Click"/>
-                                <Button Content="Убрать фон" Height="32" Padding="14,0" FontSize="12.5"
-                                        Margin="0,8,0,0" HorizontalAlignment="Left" Style="{StaticResource DangerButton}"
-                                        Click="ClearAppBackground_Click"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
 
 
                 </StackPanel>

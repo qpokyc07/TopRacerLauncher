@@ -237,6 +237,9 @@ public sealed class Settings
     /// <summary>Где друзья: side — справа, bottom — полоса снизу, off — скрыть.</summary>
     public string FriendsMode { get; set; } = "side";
 
+    /// <summary>Вариант вида админ-меню: 1 — строгий, 2 — мягкий, 3 — минимал.</summary>
+    public int AdminStyle { get; set; } = 1;
+
     /// <summary>Падающий снег на фоне главного экрана.</summary>
     public bool SnowEnabled { get; set; }
 

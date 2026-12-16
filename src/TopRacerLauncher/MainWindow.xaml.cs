@@ -738,6 +738,9 @@ public partial class MainWindow : Window
     /// </summary>
     private void ApplyKioskTopmost()
     {
+        // В киоске кнопки «свернуть» нет.
+        try { MinimizeButton.Visibility = App.Settings.KioskMode ? Visibility.Collapsed : Visibility.Visible; } catch { }
+
         if (App.Settings.KioskMode) KioskGuard.Start(this);
         else KioskGuard.Stop();
 
@@ -2070,7 +2073,8 @@ public partial class MainWindow : Window
 
     private void Minimize_Click(object sender, RoutedEventArgs e)
     {
-        // Пока замок закрыт — свернуть нельзя без пароля администратора.
+        // Киоск: свернуть нельзя вообще (только на время запуска игры).
+        if (App.Settings.KioskMode && !App.Runner.IsRunning && !KioskGuard.IsYielding) return;
 
         _allowMinimize = true;
         WindowState = WindowState.Minimized;
@@ -2084,6 +2088,18 @@ public partial class MainWindow : Window
     {
         if (WindowState == WindowState.Minimized && !_allowMinimize)
         {
+            // Киоск: свернуть нельзя даже администратору — только на время запуска игры.
+            if (App.Settings.KioskMode && !App.Runner.IsRunning && !KioskGuard.IsYielding)
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    WindowState = WindowState.Normal;
+                    Activate();
+                    ApplyKioskTopmost();
+                }));
+                return;
+            }
+
             // Замок открыт — сворачивание разрешено, ничего не делаем.
             if (App.AdminUnlocked) return;
 
