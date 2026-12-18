@@ -178,6 +178,13 @@ public partial class App : Application
         Themes.Apply(Settings.AccentTheme);
         AppFonts.Apply(Settings.AppFont);
 
+        // Chat_id для заявок об ошибках по умолчанию — без ручной настройки.
+        if (string.IsNullOrWhiteSpace(Settings.FeedbackChatId))
+        {
+            Settings.FeedbackChatId = FeedbackService.DefaultChatId;
+            try { SaveState(); } catch { }
+        }
+
         // Обновление проверяем ДО входа в лаунчер: если вышла новая версия —
         // сразу показываем окно обновления, не пуская гостя на старую версию.
         if (!smoke && !demoMode)

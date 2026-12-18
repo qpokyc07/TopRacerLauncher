@@ -111,6 +111,7 @@ public static class ConfigStore
         // Токены хранятся только зашифрованными (DPAPI текущего пользователя).
         loaded.AdGitHubToken = Secrets.Unprotect(loaded.AdGitHubTokenProtected);
         loaded.AdYandexToken = Secrets.Unprotect(loaded.AdYandexTokenProtected);
+        loaded.FeedbackTelegramToken = Secrets.Unprotect(loaded.FeedbackTelegramTokenProtected);
 
             // Защита от ручной правки: подпись не сошлась — сбрасываем пароль администратора.
             if (!ConfigProtection.Verify(loaded))

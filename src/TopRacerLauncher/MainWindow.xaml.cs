@@ -1243,6 +1243,11 @@ public partial class MainWindow : Window
     private void WelcomeStart_Click(object sender, RoutedEventArgs e)
         => WelcomeOverlay.Visibility = Visibility.Collapsed;
 
+    private void ReportBug_Click(object sender, RoutedEventArgs e)
+    {
+        new FeedbackWindow { Owner = this }.ShowDialog();
+    }
+
     private void Help_Click(object sender, RoutedEventArgs e)
         => new HelpWindow { Owner = this }.ShowDialog();
 

@@ -1,5 +1,5 @@
 {
-  "version": "1.9.83",
-  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.83/TopRacerLauncher.exe",
-  "notes": "1.9.83 — киоск без сворачивания, новые темы, новая админка."
+  "version": "1.9.85",
+  "url": "https://github.com/qpokyc07/TopRacerLauncher/releases/download/v1.9.85/TopRacerLauncher.exe",
+  "notes": "1.9.85 — выбор клуба (Радуга/Проспект/ЛетоСити) и отчёты об ошибках в Telegram."
 }

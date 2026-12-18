@@ -3,9 +3,9 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
-    <Version>1.9.83</Version>
-    <AssemblyVersion>1.9.83.0</AssemblyVersion>
-    <FileVersion>1.9.83.0</FileVersion>
+    <Version>1.9.85</Version>
+    <AssemblyVersion>1.9.85.0</AssemblyVersion>
+    <FileVersion>1.9.85.0</FileVersion>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

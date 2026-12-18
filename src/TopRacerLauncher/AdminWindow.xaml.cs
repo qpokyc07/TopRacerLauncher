@@ -71,6 +71,8 @@ public partial class AdminWindow : Window
         HideStoreCheck.IsChecked = s.HideStoreWindows;
         KioskCheck.IsChecked = s.KioskMode;
         UserNameBox.Text = s.UserName;
+        ClubLocationBox.ItemsSource = new[] { "Радуга", "Проспект", "ЛетоСити" };
+        ClubLocationBox.Text = s.ClubLocation;
         RefreshPlayStats(DateTime.Today);
         RefreshPromoList();
         TransparentPanelsCheck.IsChecked = s.TransparentPanels;
@@ -112,6 +114,8 @@ public partial class AdminWindow : Window
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
         SidePanelCheck.IsChecked = s.SidePanelVisible;
+        FeedbackTokenBox.Password = s.FeedbackTelegramToken;
+        FeedbackChatBox.Text = s.FeedbackChatId;
         NoveltiesCheck.IsChecked = s.ClubNoveltiesEnabled;
 
         OutGainSlider.Value = s.VoiceOutputGain;
@@ -1914,6 +1918,34 @@ public partial class AdminWindow : Window
             _ => 100,
         };
 
+        App.SaveState();
+    }
+
+    private async void FeedbackTest_Click(object sender, RoutedEventArgs e)
+    {
+        App.Settings.FeedbackTelegramToken = FeedbackTokenBox.Password.Trim();
+        App.Settings.FeedbackChatId = FeedbackChatBox.Text.Trim();
+        App.SaveState();
+
+        FeedbackStatus.Visibility = Visibility.Visible;
+        FeedbackStatus.Text = "Отправляю проверочное сообщение…";
+
+        var (ok, error) = await FeedbackService.SendAsync(
+            "Проверка связи из TR Launcher (" + LanPresence.SelfName + "). Всё работает!", new List<string>(), false);
+
+        FeedbackStatus.Text = ok
+            ? "Проверка прошла — сообщение пришло в Telegram."
+            : "Не получилось: " + error;
+    }
+
+    private void SaveClubLocation_Click(object sender, RoutedEventArgs e)
+    {
+        var value = ClubLocationBox.Text.Trim();
+        var combo = ClubLocationBox.SelectedItem as string;
+
+        if (string.IsNullOrWhiteSpace(value)) value = combo ?? "";
+
+        App.Settings.ClubLocation = value;
         App.SaveState();
     }
 

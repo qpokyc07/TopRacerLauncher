@@ -284,6 +284,18 @@ public sealed class Settings
     /// <summary>Id последнего показанного поста (чтобы не применять повторно).</summary>
     public string LastAdId { get; set; } = "";
 
+    /// <summary>Токен Telegram-бота для заявок об ошибках (в файл — только зашифрованным).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string FeedbackTelegramToken { get; set; } = "";
+
+    public string FeedbackTelegramTokenProtected { get; set; } = "";
+
+    /// <summary>Клуб/точка, где установлен лаунчер (Радуга, Проспект, ЛетоСити…).</summary>
+    public string ClubLocation { get; set; } = "";
+
+    /// <summary>Chat_id администратора, куда приходят заявки (по умолчанию — владелец; можно изменить в админке).</summary>
+    public string FeedbackChatId { get; set; } = "438672545";
+
     /// <summary>Звук входящего звонка.</summary>
     public bool RingtoneEnabled { get; set; } = true;
 

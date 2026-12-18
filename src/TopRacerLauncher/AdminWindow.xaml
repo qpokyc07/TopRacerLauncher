@@ -698,6 +698,29 @@
                         </StackPanel>
                     </Border>
 
+                <Border Style="{StaticResource PanelCard}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Отчёт об ошибках (Telegram)" Style="{StaticResource H1Text}"/>
+                        <TextBlock Text="Сюда приходят сообщения из кнопки «Нашли ошибку — пишите». Нужен токен бота от @BotFather и chat_id администратора."
+                                   Style="{StaticResource SecondaryText}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+
+                        <TextBlock Text="Токен бота" Style="{StaticResource SecondaryText}" Margin="0,14,0,6"/>
+                        <PasswordBox x:Name="FeedbackTokenBox" Height="36" Padding="10,0" VerticalContentAlignment="Center"
+                                     FontSize="12.5" Background="{DynamicResource BgCardBrush}"
+                                     Foreground="{StaticResource TextBrush}"
+                                     BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"/>
+
+                        <TextBlock Text="Chat ID администратора" Style="{StaticResource SecondaryText}" Margin="0,12,0,6"/>
+                        <TextBox x:Name="FeedbackChatBox" Style="{StaticResource BaseTextBox}" Height="36" FontSize="12.5"/>
+
+                        <Button Content="Сохранить и проверить" Height="36" HorizontalAlignment="Left"
+                                Padding="16,0" Margin="0,12,0,0" FontSize="12.5"
+                                Style="{StaticResource PrimaryButton}" Click="FeedbackTest_Click"/>
+                        <TextBlock x:Name="FeedbackStatus" Text="" Style="{StaticResource SecondaryText}"
+                                   Margin="0,8,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                    </StackPanel>
+                </Border>
+
                 </StackPanel>
 
                 <StackPanel x:Name="PageHome" Visibility="Collapsed">
@@ -902,6 +925,18 @@
                                         Padding="12,0" Style="{StaticResource BaseButton}"
                                         Click="SaveUserName_Click"/>
                             </Grid>
+                        <TextBlock Text="Клуб / точка (откуда пришла заявка)" Style="{StaticResource SecondaryText}" Margin="0,14,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="ClubLocationBox" Grid.Column="0" IsEditable="True"
+                                      Style="{StaticResource DarkComboBox}"/>
+                            <Button Grid.Column="1" Content="Сохранить" Height="36" Margin="8,0,0,0"
+                                    Padding="12,0" Style="{StaticResource BaseButton}"
+                                    Click="SaveClubLocation_Click"/>
+                        </Grid>
 
                             <TextBlock Text="Обновления — ссылка на update.json или папка с ним"
                                        Style="{StaticResource SecondaryText}" Margin="0,14,0,6"/>
