@@ -46,6 +46,7 @@ public partial class SetupWizardWindow : Window
             : s.UserName;
 
         SidePanelCheck.IsChecked = s.SidePanelVisible;
+        ConfirmLaunchCheck.IsChecked = s.ConfirmGameLaunch;
         SnowCheck.IsChecked = s.SnowEnabled;
 
         FriendsModeBox.ItemsSource = new[] { "Справа", "Полосой снизу", "Скрыть" };
@@ -196,6 +197,7 @@ public partial class SetupWizardWindow : Window
 
             case 3:
                 s.SidePanelVisible = SidePanelCheck.IsChecked == true;
+                s.ConfirmGameLaunch = ConfirmLaunchCheck.IsChecked == true;
                 s.SnowEnabled = SnowCheck.IsChecked == true;
                 s.FriendsMode = FriendsModeBox.SelectedIndex switch
                 {
@@ -350,6 +352,12 @@ public partial class SetupWizardWindow : Window
     }
 
     // ---------- Экран ----------
+
+    private void ConfirmLaunch_Changed(object sender, RoutedEventArgs e)
+    {
+        App.Settings.ConfirmGameLaunch = ConfirmLaunchCheck.IsChecked == true;
+        App.SaveState();
+    }
 
     private void SidePanel_Changed(object sender, RoutedEventArgs e)
     {

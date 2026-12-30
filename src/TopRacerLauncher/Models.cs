@@ -222,6 +222,9 @@ public sealed class Settings
     /// <summary>Картинка к рекламному посту (необязательно).</summary>
     public string WelcomeAdImagePath { get; set; } = "";
 
+    /// <summary>Подтверждение запуска: клик по игре только выбирает её, запуск — кнопкой «Играть».</summary>
+    public bool ConfirmGameLaunch { get; set; } = true;
+
     /// <summary>Показывать боковую панель (описание игры и друзья) на главном экране.</summary>
     public bool SidePanelVisible { get; set; } = true;
 
@@ -402,6 +405,20 @@ public sealed class GameViewModel : INotifyPropertyChanged
 
         PlaySeconds = Math.Max(0, playSeconds);
         PlayTimeText = FormatPlayTime(PlaySeconds);
+    }
+
+    private bool _isArmed;
+
+    /// <summary>Карточка «взведена»: на ней показана кнопка «Играть», повторный клик запускает.</summary>
+    public bool IsArmed
+    {
+        get => _isArmed;
+        set
+        {
+            if (_isArmed == value) return;
+            _isArmed = value;
+            OnPropertyChanged();
+        }
     }
 
     /// <summary>Положение блика на обложке (0..1) — следует за курсором.</summary>

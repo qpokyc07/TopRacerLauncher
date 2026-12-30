@@ -730,7 +730,18 @@
                                                 </StackPanel>
                                             </Border>
 
-                                            <!-- Название и время — прямо на обложке -->
+                                            <!-- Кнопка «Играть» на взведённой карточке (первый клик по игре) -->
+                    <Button Content="Играть" Height="54" MinWidth="150" Padding="30,0" FontSize="17"
+                            FontWeight="Bold" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                            Margin="20,0" Style="{StaticResource PrimaryButton}" Click="CardPlay_Click"
+                            ToolTip="Нажмите, чтобы запустить игру"
+                            Visibility="{Binding IsArmed, Converter={StaticResource BoolToVis}}">
+                        <Button.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="18" ShadowDepth="0" Opacity="0.6"/>
+                        </Button.Effect>
+                    </Button>
+
+                    <!-- Название и время — прямо на обложке -->
                                             <StackPanel VerticalAlignment="Bottom" Margin="12,0,12,10"
                                                         IsHitTestVisible="False">
                                                 <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="Bold"

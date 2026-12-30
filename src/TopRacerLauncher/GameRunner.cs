@@ -645,7 +645,14 @@ public static class StartupManager
 
     public static string ShortcutPath => Path.Combine(StartupFolder, ShortcutName);
 
-    public static bool IsEnabled() => File.Exists(ShortcutPath);
+    // Общая автозагрузка: лаунчер стартует при входе в Windows любого пользователя ПК.
+    public static string PublicStartupFolder =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            @"Microsoft\Windows\Start Menu\Programs\StartUp");
+
+    public static string PublicShortcutPath => Path.Combine(PublicStartupFolder, ShortcutName);
+
+    public static bool IsEnabled() => File.Exists(ShortcutPath) || File.Exists(PublicShortcutPath);
 
     public static void SetEnabled(bool enabled)
     {
@@ -655,6 +662,7 @@ public static class StartupManager
             var exe = Environment.ProcessPath
                       ?? Path.Combine(AppContext.BaseDirectory, "TopRacerLauncher.exe");
             Directory.CreateDirectory(StartupFolder);
+            try { Directory.CreateDirectory(PublicStartupFolder); } catch { }
 
             var shellType = Type.GetTypeFromProgID("WScript.Shell")
                             ?? throw new InvalidOperationException("Не найден WScript.Shell.");
@@ -663,13 +671,29 @@ public static class StartupManager
             {
                 shell = Activator.CreateInstance(shellType);
                 dynamic dynamicShell = shell!;
-                lnk = dynamicShell.CreateShortcut(ShortcutPath);
-                dynamic shortcut = lnk;
-                shortcut.TargetPath = exe;
-                shortcut.WorkingDirectory = Path.GetDirectoryName(exe) ?? "";
-                shortcut.WindowStyle = 1;
-                shortcut.Description = "TopRacerLauncher — игровой лаунчер";
-                shortcut.Save();
+
+                // Сначала пробуем общую автозагрузку (для всех пользователей ПК),
+                // нет прав — падаем на свою.
+                try
+                {
+                    lnk = dynamicShell.CreateShortcut(PublicShortcutPath);
+                    dynamic publicShortcut = lnk;
+                    publicShortcut.TargetPath = exe;
+                    publicShortcut.WorkingDirectory = Path.GetDirectoryName(exe) ?? "";
+                    publicShortcut.WindowStyle = 1;
+                    publicShortcut.Description = "TR Launcher — автозагрузка";
+                    publicShortcut.Save();
+                }
+                catch
+                {
+                    lnk = dynamicShell.CreateShortcut(ShortcutPath);
+                    dynamic shortcut = lnk;
+                    shortcut.TargetPath = exe;
+                    shortcut.WorkingDirectory = Path.GetDirectoryName(exe) ?? "";
+                    shortcut.WindowStyle = 1;
+                    shortcut.Description = "TopRacerLauncher — игровой лаунчер";
+                    shortcut.Save();
+                }
             }
             finally
             {
@@ -677,9 +701,10 @@ public static class StartupManager
                 if (shell != null) { try { Marshal.ReleaseComObject(shell); } catch { } }
             }
         }
-        else if (File.Exists(ShortcutPath))
+        else
         {
-            File.Delete(ShortcutPath);
+            if (File.Exists(ShortcutPath)) File.Delete(ShortcutPath);
+            if (File.Exists(PublicShortcutPath)) File.Delete(PublicShortcutPath);
         }
     }
 }

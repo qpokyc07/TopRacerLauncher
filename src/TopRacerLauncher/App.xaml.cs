@@ -178,12 +178,22 @@ public partial class App : Application
         Themes.Apply(Settings.AccentTheme);
         AppFonts.Apply(Settings.AppFont);
 
-        // Chat_id для заявок об ошибках по умолчанию — без ручной настройки.
+        // Токен и chat_id для заявок об ошибках по умолчанию — без ручной настройки.
+        bool feedbackDefaults = false;
+
         if (string.IsNullOrWhiteSpace(Settings.FeedbackChatId))
         {
             Settings.FeedbackChatId = FeedbackService.DefaultChatId;
-            try { SaveState(); } catch { }
+            feedbackDefaults = true;
         }
+
+        if (string.IsNullOrWhiteSpace(Settings.FeedbackTelegramToken))
+        {
+            Settings.FeedbackTelegramToken = FeedbackService.DefaultToken;
+            feedbackDefaults = true;
+        }
+
+        if (feedbackDefaults) { try { SaveState(); } catch { } }
 
         // Обновление проверяем ДО входа в лаунчер: если вышла новая версия —
         // сразу показываем окно обновления, не пуская гостя на старую версию.

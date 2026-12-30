@@ -18,6 +18,10 @@
                      AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
                      Padding="10,8" FontSize="13" MaxLength="3000"/>
 
+            <TextBlock Text="Клуб, где случилась проблема" Style="{StaticResource SecondaryText}" Margin="0,12,0,6"/>
+            <ComboBox x:Name="ClubBox" Height="34" FontSize="12.5" HorizontalAlignment="Stretch"
+                      Style="{StaticResource DarkComboBox}"/>
+
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <Button Content="Прикрепить скриншоты…" Height="34" Padding="14,0" FontSize="12"
                         Style="{StaticResource BaseButton}" Click="PickFiles_Click"/>

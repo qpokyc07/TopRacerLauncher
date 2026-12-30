@@ -739,7 +739,10 @@
                             <Button Content="Убрать" Height="30" Padding="12,0" FontSize="11.5" Margin="8,0,0,0"
                                     Style="{StaticResource BaseButton}" Click="ClearNoveltyImage_Click"/>
                         </StackPanel>
-<CheckBox x:Name="SidePanelCheck" Content="Показывать боковую панель (описание игры и друзья)"
+<CheckBox x:Name="ConfirmLaunchCheck" Content="Подтверждать запуск: первый клик по игре показывает «Играть» на карточке, второй — запускает"
+                                  Margin="0,14,0,0" Checked="ConfirmLaunch_Changed" Unchecked="ConfirmLaunch_Changed"
+                                  ToolTip="Выключите — игра будет запускаться сразу по клику на карточку"/>
+                        <CheckBox x:Name="SidePanelCheck" Content="Показывать боковую панель (описание игры и друзья)"
                                   Margin="0,14,0,0" Checked="SidePanel_Changed" Unchecked="SidePanel_Changed"
                                   ToolTip="Выключите — библиотека игр растянется на всю ширину окна"/>
 

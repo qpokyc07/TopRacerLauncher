@@ -122,6 +122,11 @@
                         <TextBlock Text="Можно оставить всё как есть — или убрать лишнее, чтобы гостю было проще."
                                    Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
 
+                        <CheckBox x:Name="ConfirmLaunchCheck" Content="Подтверждать запуск игры: первый клик — кнопка «Играть», второй — запуск"
+                                  Margin="0,18,0,0" Checked="ConfirmLaunch_Changed" Unchecked="ConfirmLaunch_Changed"/>
+                        <TextBlock Text="Если выключить — игра запускается сразу по клику на карточку."
+                                   Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="24,6,0,0"/>
+
                         <CheckBox x:Name="SidePanelCheck" Content="Боковая панель: описание игры и друзья"
                                   Margin="0,18,0,0" Checked="SidePanel_Changed" Unchecked="SidePanel_Changed"/>
                         <TextBlock Text="Если выключить — библиотека растянется на всё окно, а описание игры и друзья пропадут с главного экрана (друзья останутся в кнопке снизу)."

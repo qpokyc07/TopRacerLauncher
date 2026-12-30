@@ -12,6 +12,16 @@ public partial class FeedbackWindow : Window
     {
         InitializeComponent();
 
+        var clubItems = new List<string> { "Радуга", "Проспект", "ЛетоСити" };
+
+        if (!string.IsNullOrWhiteSpace(App.Settings.ClubLocation) && !clubItems.Contains(App.Settings.ClubLocation))
+            clubItems.Add(App.Settings.ClubLocation);
+
+        ClubBox.ItemsSource = clubItems;
+        ClubBox.SelectedItem = !string.IsNullOrWhiteSpace(App.Settings.ClubLocation) && clubItems.Contains(App.Settings.ClubLocation)
+            ? App.Settings.ClubLocation
+            : clubItems[0];
+
         if (!FeedbackService.IsConfigured)
         {
             StatusText.Text = "Отправка ещё не настроена администратором (админка → «Связь» → «Отчёт об ошибках»).";
@@ -64,7 +74,8 @@ public partial class FeedbackWindow : Window
         SendButton.IsEnabled = false;
         StatusText.Text = "Отправляю…";
 
-        var (ok, error) = await FeedbackService.SendAsync(text, _files, LogsCheck.IsChecked == true);
+        var club = (ClubBox.SelectedItem as string ?? ClubBox.Text ?? "").Trim();
+        var (ok, error) = await FeedbackService.SendAsync(text, _files, LogsCheck.IsChecked == true, club);
 
         if (ok)
         {
@@ -79,6 +90,6 @@ public partial class FeedbackWindow : Window
 
         // Сохраняем заявку: отправится при следующем запуске, если появится сеть.
         if (FeedbackService.IsConfigured)
-            FeedbackService.SavePending(text, _files, LogsCheck.IsChecked == true);
+            FeedbackService.SavePending(text, _files, LogsCheck.IsChecked == true, club);
     }
 }

@@ -11,16 +11,24 @@ public static class FeedbackService
     /// <summary>Chat_id по умолчанию — владельцу лаунчера.</summary>
     public const string DefaultChatId = "438672545";
 
+    /// <summary>Токен Telegram-бота по умолчанию: работает из коробки на любом ПК,
+    /// пока администратор не впишет свой в настройках.</summary>
+    public const string DefaultToken = "9078403699:AAEBdA6gsBRhqokMqscO3W1lLcnlSGCCqRI";
+
+    public static string ResolveToken =>
+        string.IsNullOrWhiteSpace(App.Settings.FeedbackTelegramToken)
+            ? DefaultToken
+            : App.Settings.FeedbackTelegramToken.Trim();
+
     public static string ResolveChatId =>
         string.IsNullOrWhiteSpace(App.Settings.FeedbackChatId)
             ? DefaultChatId
             : App.Settings.FeedbackChatId.Trim();
 
-    public static bool IsConfigured =>
-        !string.IsNullOrWhiteSpace(App.Settings.FeedbackTelegramToken);
+    public static bool IsConfigured => !string.IsNullOrWhiteSpace(ResolveToken);
 
     public static async Task<(bool Ok, string Error)> SendAsync(
-        string text, IReadOnlyList<string> files, bool attachLogs, CancellationToken ct = default)
+        string text, IReadOnlyList<string> files, bool attachLogs, string? club = null, CancellationToken ct = default)
     {
         if (!IsConfigured)
             return (false, "Отправка не настроена: админка → «Связь» → «Отчёт об ошибках» (токен бота и chat_id).");
@@ -28,13 +36,14 @@ public static class FeedbackService
         if (string.IsNullOrWhiteSpace(text))
             return (false, "Опишите, что случилось.");
 
-        var token = App.Settings.FeedbackTelegramToken.Trim();
+        var token = ResolveToken;
         var chat = ResolveChatId;
 
         var body = new StringBuilder(text.Trim());
         body.AppendLine();
         body.AppendLine("—");
-        body.AppendLine("Клуб: " + (string.IsNullOrWhiteSpace(App.Settings.ClubLocation) ? "не выбран" : App.Settings.ClubLocation));
+        var clubName = string.IsNullOrWhiteSpace(club) ? App.Settings.ClubLocation : club;
+        body.AppendLine("Клуб: " + (string.IsNullOrWhiteSpace(clubName) ? "не выбран" : clubName));
         body.AppendLine("ПК: " + LanPresence.SelfName);
         body.AppendLine("Версия: " + UpdateService.CurrentVersion);
         body.AppendLine("Время: " + DateTime.Now.ToString("dd.MM.yyyy HH:mm"));
@@ -110,12 +119,12 @@ public static class FeedbackService
     private static string PendingPath => Path.Combine(ConfigStore.ConfigDirectory, "feedback-pending.json");
 
     /// <summary>Сохраняет неотправленную заявку (повторим при следующем запуске).</summary>
-    public static void SavePending(string text, IReadOnlyList<string> files, bool logs)
+    public static void SavePending(string text, IReadOnlyList<string> files, bool logs, string? club = null)
     {
         try
         {
             var list = LoadPending();
-            list.Add(new PendingFeedback { Text = text, Files = files.ToList(), Logs = logs });
+            list.Add(new PendingFeedback { Text = text, Files = files.ToList(), Logs = logs, Club = club ?? "" });
 
             Directory.CreateDirectory(ConfigStore.ConfigDirectory);
             File.WriteAllText(PendingPath, JsonSerializer.Serialize(list));
@@ -147,7 +156,7 @@ public static class FeedbackService
 
         foreach (var item in list)
         {
-            var (ok, _) = await SendAsync(item.Text, item.Files, item.Logs);
+            var (ok, _) = await SendAsync(item.Text, item.Files, item.Logs, item.Club);
             if (!ok) left.Add(item);
         }
 
@@ -170,5 +179,6 @@ public static class FeedbackService
         public string Text { get; set; } = "";
         public List<string> Files { get; set; } = new();
         public bool Logs { get; set; } = true;
+        public string Club { get; set; } = "";
     }
 }

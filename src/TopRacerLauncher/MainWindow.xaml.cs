@@ -718,9 +718,53 @@ public partial class MainWindow : Window
     }
     // ---------- Запуск игр ----------
 
+    private GameViewModel? _armedVm;
+
+    /// <summary>Снимает «Играть» с карточки, если была взведена.</summary>
+    private void ClearArmed()
+    {
+        if (_armedVm != null)
+        {
+            try { _armedVm.IsArmed = false; } catch { }
+            _armedVm = null;
+        }
+    }
+
+    private void CardPlay_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement fe || fe.DataContext is not GameViewModel vm) return;
+
+        e.Handled = true;
+        ClearArmed();
+
+        if (!EnsureCanPlay()) return;
+
+        LaunchGame(vm.Item);
+    }
+
     private void Card_Click(object sender, MouseButtonEventArgs e)
     {
         if (sender is not FrameworkElement fe || fe.DataContext is not GameViewModel vm) return;
+
+        // Подтверждение запуска: первый клик «взводит» карточку — на ней появляется кнопка
+        // «Играть»; повторный клик (или кнопка) запускает игру.
+        if (App.Settings.ConfirmGameLaunch)
+        {
+            if (ReferenceEquals(_armedVm, vm))
+            {
+                ClearArmed();
+                ShowDetails(vm);
+                if (!EnsureCanPlay()) return;
+                LaunchGame(vm.Item);
+                return;
+            }
+
+            ClearArmed();
+            _armedVm = vm;
+            vm.IsArmed = true;
+            ShowDetails(vm);
+            return;
+        }
 
         if (!EnsureCanPlay()) return;
 

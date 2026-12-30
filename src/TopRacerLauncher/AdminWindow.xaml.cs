@@ -71,8 +71,16 @@ public partial class AdminWindow : Window
         HideStoreCheck.IsChecked = s.HideStoreWindows;
         KioskCheck.IsChecked = s.KioskMode;
         UserNameBox.Text = s.UserName;
-        ClubLocationBox.ItemsSource = new[] { "Радуга", "Проспект", "ЛетоСити" };
-        ClubLocationBox.Text = s.ClubLocation;
+        var clubItems = new List<string> { "Радуга", "Проспект", "ЛетоСити" };
+
+        if (!string.IsNullOrWhiteSpace(s.ClubLocation) && !clubItems.Contains(s.ClubLocation))
+            clubItems.Add(s.ClubLocation);
+
+        ClubLocationBox.ItemsSource = clubItems;
+        ClubLocationBox.SelectedItem = !string.IsNullOrWhiteSpace(s.ClubLocation) && clubItems.Contains(s.ClubLocation)
+            ? s.ClubLocation
+            : (s.ClubLocation.Length == 0 ? null : s.ClubLocation);
+        if (ClubLocationBox.SelectedItem == null && s.ClubLocation.Length == 0) ClubLocationBox.SelectedItem = clubItems[0];
         RefreshPlayStats(DateTime.Today);
         RefreshPromoList();
         TransparentPanelsCheck.IsChecked = s.TransparentPanels;
@@ -114,6 +122,7 @@ public partial class AdminWindow : Window
         AdSyncEnabledCheck.IsChecked = s.AdSyncEnabled;
 
         SidePanelCheck.IsChecked = s.SidePanelVisible;
+        ConfirmLaunchCheck.IsChecked = s.ConfirmGameLaunch;
         FeedbackTokenBox.Password = s.FeedbackTelegramToken;
         FeedbackChatBox.Text = s.FeedbackChatId;
         NoveltiesCheck.IsChecked = s.ClubNoveltiesEnabled;
@@ -1863,6 +1872,14 @@ public partial class AdminWindow : Window
         if (Owner is MainWindow main) main.ApplyBackgroundMode();
     }
 
+    private void ConfirmLaunch_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_loaded) return;
+
+        App.Settings.ConfirmGameLaunch = ConfirmLaunchCheck.IsChecked == true;
+        App.SaveState();
+    }
+
     private void SidePanel_Changed(object sender, RoutedEventArgs e)
     {
         if (!_loaded) return;
@@ -1940,10 +1957,7 @@ public partial class AdminWindow : Window
 
     private void SaveClubLocation_Click(object sender, RoutedEventArgs e)
     {
-        var value = ClubLocationBox.Text.Trim();
-        var combo = ClubLocationBox.SelectedItem as string;
-
-        if (string.IsNullOrWhiteSpace(value)) value = combo ?? "";
+        var value = (ClubLocationBox.SelectedItem as string ?? ClubLocationBox.Text ?? "").Trim();
 
         App.Settings.ClubLocation = value;
         App.SaveState();
